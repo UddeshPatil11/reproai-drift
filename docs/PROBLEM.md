@@ -30,7 +30,7 @@ The proposed distinction is the evidence behind each alternative. DriftScan iden
 
 The proposed first release demonstrates these workflows on a bundled, trusted workload. It cannot diagnose arbitrary repositories, production incidents, intermittent distributed failures, or changes in code and infrastructure. That limits immediate user utility. A second independently authored workload would be the next test of generality.
 
-## 4. Core functional requirements
+## 4. MVP requirements
 
 1. A trusted scenario defines a fixed program, data, target check, at least one required check, and two configurations. The failing configuration F must reproduce a specific failure signature while meeting the requirements. The reference G must pass everything. Return INCONCLUSIVE with a diagnostic if either control fails validation.
 2. Accept 1–6 differing keys. Each key independently takes its F or G value. Hold everything else fixed. Require every combination to be meaningful for the scenario. Independent control allows interactions in outcomes. Coupled settings must be grouped into one switch or excluded before admission.
@@ -40,6 +40,15 @@ The proposed first release demonstrates these workflows on a bundled, trusted wo
 6. Publish a complete frontier only when every configuration has conclusive evidence. Keep successful S exactly when no **proper subset** of S succeeds. Compare all subsets because success need not be monotone. If evidence is missing, show partial observations and withhold the frontier. A valid G guarantees at least one repair in a complete search.
 
 For causal evidence, show a pair of trials with all other keys fixed. For each key in a minimal repair S, compare S with S minus that key. State which check changed. A key may preserve a requirement without affecting the original failure. These conclusions apply only to the tested program, data and settings. They do not identify a unique internal cause or guarantee untested functionality.
+
+### Separating failure isolation from repair discovery
+
+Use the same observations to answer two questions. Label the starting configuration and direction of change in each result.
+
+- **What reproduces the target failure?** Starting from G, apply subsets of F values. Keep each subset that reproduces the exact target signature when no proper subset does. Show guard outcomes separately so a regression cannot masquerade as the target failure. Withhold a complete list if the matrix is incomplete.
+- **What restores required behavior?** Starting from F, apply subsets of G values and use the repair rule above. A change that merely hides the signature can appear in the first analysis yet fail repair validation.
+
+BugDNA should let a reviewer recompute both lists from saved observations and independently rerun the approved fixture using the recorded inputs, check definitions and pinned image. Preserve the original investigation. Report any differences by configuration and check. If the required fixture or image is unavailable, report replay as unavailable.
 
 ### Proposed DriftBench test scenario — export regression
 
@@ -61,11 +70,13 @@ These are proposed pass/fail checks for implementation review. Use Pytest for cr
 | Gate | Required evidence |
 | --- | --- |
 | Input and controls | Reject zero or seven differences, duplicate keys and unsupported values before launch. Wrong failure signature, failing reference or failed baseline requirement stops the search |
+| Failure isolation | From G, the export signature appears only when all four settings return to F, since skipping suppresses the error. In a separate three-key test where A and B together trigger the signature regardless of C, report only the pair A and B |
 | Counterfactual evidence | For each minimal repair, show the outcome with each changed key individually reverted. In the export fixture, toggling compatibility mode alone clears the target failure with records intact. Skipping the write alone clears the target but fails the output guard |
 | Coverage | For each n from 1 through 6, verify exactly 2^n distinct configurations and two trials each on a complete run. Six keys produce 128 trials with no extra control executions |
 | Repair Frontier | Four-key export demo produces 32 trials, exactly the three expected singleton repairs and the named rejection for skipping the write. No strict supersets appear |
 | Interaction and minimality | With a test table where only A, BC and ABC succeed, return A and BC. ABC must be excluded. In a separate table where only A and ABC succeed, exclude ABC even though every immediate subset fails |
 | Repeatability | Three fresh complete demo investigations produce identical normalized matrices and ordered frontiers. Recompute from saved observations with the same result |
+| Independent replay | Rerun a saved demo offline and match both minimal lists and every normalized check. Test the comparison with one deliberately altered check in a copy and identify its configuration and check name without changing the original |
 | Failure handling | Inject an unrelated failure signature, a mismatch, timeout, malformed output and crash separately. Each yields INCONCLUSIVE with a reason and no published frontier. Restart preserves that status |
 | Local operation and safety | Complete the demo offline after setup with no API keys. Reject unknown scenarios, command, path and image overrides and unauthorized requests with zero launches. Inspect container settings and verify timeout cleanup |
 | User workflow | From the UI, start a run, inspect both controls, compare repairs, explain a rejected workaround by check name and reopen the evidence after restart |
