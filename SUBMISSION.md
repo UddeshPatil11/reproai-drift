@@ -4,7 +4,7 @@
 
 ![Checkout with two verified alternatives and one rejected workaround](evidence/release-S008/02-frontier.png)
 
-**Release validation.** Candidate `845a1d9` passed 51 tests and a real checkout-to-replay demo in a clean Windows clone. [Read the validation record](evidence/codex-sessions/S008.md), inspect [the two builds](evidence/release-S008/clean-clones.json) or compare [the original](evidence/release-S008/parent.json) with [its replay](evidence/release-S008/child.json).
+**S012 validation.** Candidate `b21a2b5` passed 51 Python tests and both Chrome demonstrations. The mobile check accounts for scrollbar space. See the [validation record](evidence/codex-sessions/S012.md), [visible replay](evidence/release-S012/visible/verification.json) and [headless replay](evidence/release-S012/headless/verification.json). The [earlier clean-clone review](evidence/codex-sessions/S008.md) covers the original release.
 
 ## Review in three steps
 
