@@ -4,7 +4,7 @@ ReproAI Drift tests configuration changes in isolated Docker trials. Its
 Repair Frontier finds alternative minimal repairs and rejects a checkout
 workaround that reports success without capturing payment.
 
-[Windows setup](#s005--windows-powershell-startup) · [Demo](docs/DEMO.md) ·
+[Submission overview](SUBMISSION.md) · [Windows setup](#windows-setup) · [Demo](docs/DEMO.md) ·
 [Release crosswalk](docs/RELEASE.md) · [Synthetic benchmarks](docs/BENCHMARK_REPORT.md) ·
 [Reliability](docs/RELIABILITY.md)
 
@@ -37,7 +37,7 @@ automatic idle sleep. No persistent power policy is changed.
 
 ## S006 · DriftBench and independent replay
 
-Restart an older local server after rebuilding the frontend. Use the S005
+Restart an older local server after rebuilding the frontend. Use the Windows
 setup below. **DriftBench** displays the saved synthetic evaluation with JSON
 and CSV downloads. See [the benchmark report](docs/BENCHMARK_REPORT.md)
 for the oracle, costs, failure analysis and commands to run fresh sweeps.
@@ -66,15 +66,17 @@ backup with `.\.venv\Scripts\python.exe -m backend.tests.s006_server`.
 In another terminal run `Set-Location frontend` then `node replay.mjs`.
 This runs actual Docker trials. Stop the temporary server with Ctrl+C.
 
-## S005 · Windows PowerShell startup
+## Windows setup
 
 Use Python 3.12, Node.js 24 with npm, and Docker Desktop running Linux containers
 on x86-64 Windows. Run from the repository root. Initial installation requires
 package access unless cached. No API key or remote runtime service is needed.
+The release lock targets CPython 3.12 on Windows x64. It pins and hashes all
+24 wheels. Chrome is needed for the automated demo and browser tests.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -c backend\constraints-windows.txt -r backend\requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary=:all: -r backend\requirements-windows.lock
 .\.venv\Scripts\python.exe -m pip check
 $image = 'sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14'
 docker --host npipe:////./pipe/dockerDesktopLinuxEngine image inspect $image --format '{{.Id}}'
@@ -110,6 +112,13 @@ Never delete the database to clear a lock. Service status indicates API
 connectivity only. Docker and image checks occur at trial time.
 
 ### Verification
+
+Run the independent evidence review from the repository root. This uses only
+Python's standard library and does not launch Docker, the application or a browser.
+
+```powershell
+py -3.12 -I scripts/review_evidence.py
+```
 
 From another PowerShell window at the repository root, with the dashboard
 running and idle, run the following sequentially. The browser test requires
