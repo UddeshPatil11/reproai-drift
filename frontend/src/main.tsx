@@ -4,11 +4,13 @@ import {Activity, Box, ChevronRight, CirclePlus, Database, Download, FlaskConica
   History, Layers, LayoutDashboard, Menu, Play, Plus, ShieldCheck, Workflow} from 'lucide-react'
 import {download,get,request,type Fixture,type Run,type Summary} from './api'
 import {DriftScan, Results, Status, words} from './Results'
+import {Benchmarks} from './Benchmarks'
 import './style.css'
 
 const nav=[
   ['Overview',LayoutDashboard],['New Investigation',CirclePlus],['History',History],
-  ['DriftScan',GitCompareArrows],['CausalLab',FlaskConical],['Repair Frontier',Workflow],['BugDNA',Database]
+  ['DriftScan',GitCompareArrows],['CausalLab',FlaskConical],['Repair Frontier',Workflow],['BugDNA',Database],
+  ['DriftBench',Activity]
 ] as const
 const date=(s:string)=>new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
 
@@ -23,6 +25,7 @@ function App(){
   const [busy,setBusy]=useState(false)
   const [revision,setRevision]=useState(0)
   const [online,setOnline]=useState(false)
+  const [comparison,setComparison]=useState<{parent_id:string;status:string;differences:unknown[]}>()
   const go=(next:string)=>{setView(next);setMenu(false);window.scrollTo(0,0)}
   function select(id:string){
     setRun(undefined); setSelected(id);setRevision(n=>n+1);go('Overview')
@@ -36,7 +39,13 @@ function App(){
         const [fixtures,items]=await Promise.all([get<Fixture[]>('/fixtures'),get<Summary[]>('/runs')])
         const id=selected||items[0]?.id
         const current=id?await get<Run>('/runs/'+id):undefined
+        let diff
+        if(current?.ended&&items.find(item=>item.id===id)?.parent_id){
+          try{diff=await get<typeof comparison>('/runs/'+id+'/comparison')}
+          catch{if(!cancelled)setError('Replay comparison unavailable. Check evidence integrity and version.')}
+        }
         if(cancelled)return
+        setComparison(diff)
         setFixture(fixtures[0]);setHistory(items);setRun(current);setOnline(true)
         timer=window.setTimeout(refresh,items.some(item=>!item.ended)?900:8000)
       }catch(e){
@@ -85,7 +94,7 @@ function App(){
         {error&&<div role="alert" className="notice">{error} <button onClick={()=>{setError('');setRevision(n=>n+1)}}>Retry connection</button></div>}
         {blocked&&<div className="notice">An interrupted trial needs cleanup. New investigations are blocked.</div>}
         {!online&&!error&&<p role="status">Connecting to local service…</p>}
-        {fixture&&(view==='New Investigation'||(!run&&!history.length&&view!=='History'))?
+        {view==='DriftBench'?<Benchmarks/>:fixture&&(view==='New Investigation'||(!run&&!history.length&&view!=='History'))?
           <><div><h1>New investigation</h1><p>Review the approved local fixture and both baselines before starting.</p></div>
           <section className="panel"><h2><Box/>{fixture.name} <span className="secondary">Synthetic fixture</span></h2>
           <div className="p-6 flex flex-wrap gap-5 items-center justify-between">
@@ -102,12 +111,21 @@ function App(){
             <div className="meta"><code>#{run.id.slice(0,8)}</code> · {date(run.started)}</div></div>
             <div className="flex gap-3 flex-wrap">{exportButton}{newButton}</div></div>
             {run.reason&&<div className="notice" role="alert">{words(run.reason)} · Incomplete evidence. Exhaustive results withheld.</div>}
+            {comparison&&<section className="panel p-5" role="status">
+              Replay of #{comparison.parent_id.slice(0,8)} · {comparison.status} · {comparison.differences.length} differences
+              {!!comparison.differences.length&&<pre>{JSON.stringify(comparison.differences,null,2)}</pre>}
+            </section>}
             {!run.ended&&<div role="status"><p>Running isolated trials · {run.trials.length} of {total}</p><progress value={run.trials.length} max={total}/></div>}
             {view==='Overview'&&<div className="metrics">{metrics?.map(([name,value,unit,Icon])=>
               <div key={name}><span><Icon/>{name}</span><strong>{value} <em>{unit}</em></strong></div>)}</div>}
             {view==='DriftScan'?<DriftScan snapshot={run.snapshot}/>:view==='BugDNA'?
               <section className="panel"><h2><Database/>Portable investigation evidence</h2>
                 <div className="grid gap-4 p-6"><p>{run.ended?'Download the JSON with trial reports, snapshots, checksums and replay instructions.':'Export becomes available when this investigation ends.'}</p>
+                {run.state==='COMPLETE'&&<button className="primary w-fit" disabled={busy||active||blocked||!online}
+                  onClick={()=>action(async()=>{
+                    const response=await request('/runs/'+run.id+'/replays',{})
+                    select((await response.json()).id)
+                  })}><Play/>Verify and replay</button>}
                 <pre>{JSON.stringify(run.manifest,null,2)}</pre></div></section>:
               <Results key={run.id} run={run} view={view}/>}
           </>:online&&<p>Loading investigation…</p>}

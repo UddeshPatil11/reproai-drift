@@ -2,8 +2,8 @@ from . import driftscan, frontier, guardcheck
 from .contracts import Failure, Investigation
 
 
-def investigate(run):
-    snapshot = driftscan.checkout()
+def investigate(run, case="checkout"):
+    snapshot = driftscan.snapshot(case)
     keys = driftscan.compare(snapshot)
     full = (1 << len(keys)) - 1
     rows = []
@@ -17,7 +17,7 @@ def investigate(run):
                 if row.verdict != "INCONCLUSIVE":
                     rows[index] = row.model_copy(update={"verdict": "OBSERVED"})
         return Investigation(
-            snapshot=snapshot, keys=keys, expected=full + 1, rows=rows,
+            fixture=case, snapshot=snapshot, keys=keys, expected=full + 1, rows=rows,
             state=state, reason=reason,
             conclusive=sum(r.verdict in {"VERIFIED", "REPRODUCED", "REJECTED"}
                            for r in rows),

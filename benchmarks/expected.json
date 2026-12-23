@@ -1,0 +1,12 @@
+{
+  "single":      {"rows":"FV",       "triggers":[1],     "repairs":[1]},
+  "pair":        {"rows":"FVVV",     "triggers":[3],     "repairs":[1,2]},
+  "triple":      {"rows":"FVVVVVVV", "triggers":[7],     "repairs":[1,2,4]},
+  "timezone":    {"rows":"FVFV",     "triggers":[1],     "repairs":[1]},
+  "independent": {"rows":"FFFV",     "triggers":[1,2],   "repairs":[3]},
+  "checkout":    {"rows":"FVVVRVVV", "triggers":[7],     "repairs":[1,2]},
+  "parity":      {"rows":"FVVFVFFV", "triggers":[1,2,4], "repairs":[1,2,4]},
+  "fallback":    {"rows":"FVFVFVVV", "triggers":[3,5],   "repairs":[1,6]},
+  "unrelated":   {"rows":"FXVV",     "triggers":null,    "repairs":null},
+  "unstable":    {"rows":"FUVV",     "triggers":null,    "repairs":null}
+}

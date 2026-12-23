@@ -1,4 +1,4 @@
-"""Only the pinned checkout harness can reach the local engine."""
+"""Only pinned synthetic harnesses can reach the local engine."""
 import hashlib
 import json
 import os
@@ -11,6 +11,9 @@ from uuid import uuid4
 
 from .contracts import Failure, Trial
 from .guardcheck import parse
+from .driftscan import FACTORS
+
+PAYMENTS = "02be028dbe2f92d385be855dff036653b464ef1305ed23bc76e708b45709f9f4"
 
 IMAGE = "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14"
 SOURCE = "f053bac55a019e4009f7c77cbdb9789598e855c306f12ad843eebb8a1b7eef96"
@@ -113,13 +116,19 @@ def cleanup_pending_create(manage, name):
     raise CleanupFailed
 
 
-def execute(config, name, directory):
-    keys = ("coupon", "express", "ignore_mismatch")
+def execute(config, name, directory, case="checkout", attempt=1):
+    checkout = case == "checkout"
+    if not checkout and case not in FACTORS:
+        raise ValueError("unapproved case")
+    if type(attempt) is not int or attempt not in (1, 2):
+        raise ValueError("invalid trial")
+    keys = ("coupon", "express", "ignore_mismatch") if checkout else FACTORS[case]
     if set(config) != set(keys) or any(type(v) is not bool for v in config.values()):
         raise ValueError("unapproved configuration")
-    source = (Path(__file__).resolve().parents[2] / "benchmarks/checkout.py").read_bytes()
+    filename = "checkout.py" if checkout else "payments.py"
+    source = (Path(__file__).resolve().parents[2] / "benchmarks" / filename).read_bytes()
     source = source.replace(b"\r\n", b"\n")
-    if hashlib.sha256(source).hexdigest() != SOURCE:
+    if hashlib.sha256(source).hexdigest() != (SOURCE if checkout else PAYMENTS):
         raise ValueError("unapproved fixture")
     base = ["docker", "--config", directory, "--host", ENDPOINT]
     env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "TEMP", "TMP", "HOME")
@@ -130,7 +139,7 @@ def execute(config, name, directory):
                               timeout=5, env=env).stdout.strip()
 
     bits = "".join(str(int(config[k])) for k in keys)
-    args = ["-I", "-B", "-S", "-", bits]
+    args = ["-I", "-B", "-S", "-", bits if checkout else f"{case}:{bits}:{attempt}"]
     container = None
     # Check the local engine and pinned image before making any stateful request.
     manage("image", "inspect", "--format", "{{.Id}}", IMAGE)
@@ -155,12 +164,12 @@ def execute(config, name, directory):
     return outcome
 
 
-def run(config, *, trial_id=None):
+def run(config, *, trial_id=None, case="checkout", attempt=1):
     trial_id = trial_id or uuid4()
     start = time.monotonic()
     try:
         with tempfile.TemporaryDirectory() as directory:
-            outcome = execute(config, "drift-" + trial_id.hex, directory)
+            outcome = execute(config, "drift-" + trial_id.hex, directory, case, attempt)
     except CleanupFailed:
         outcome = Failure(reason="CLEANUP_FAILED")
     except subprocess.TimeoutExpired:

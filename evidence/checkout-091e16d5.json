@@ -1,0 +1,690 @@
+{
+  "schema_version": 1,
+  "investigation": {
+    "id": "091e16d5-3cf8-4b28-bad5-a3662c271751",
+    "started": "2026-12-23T15:19:01.025389+00:00",
+    "ended": "2026-12-23T15:19:20.655145+00:00",
+    "state": "COMPLETE",
+    "reason": null,
+    "snapshot": {
+      "working": {
+        "coupon": false,
+        "express": false,
+        "ignore_mismatch": true
+      },
+      "failing": {
+        "coupon": true,
+        "express": true,
+        "ignore_mismatch": false
+      }
+    },
+    "manifest": {
+      "fixture_id": "checkout",
+      "image": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+      "files_sha256_lf": {
+        "benchmarks/checkout.py": "f053bac55a019e4009f7c77cbdb9789598e855c306f12ad843eebb8a1b7eef96",
+        "backend/requirements-dev.txt": "7adeb44b112878a2ddd6697b39ed29ea49cdb236cf05b94e72bbdf87310c2b89",
+        "backend/app/bugdna.py": "d7c79e70cb90e9307f0ab11fae58d7c9d62cbcad790fe33dafc9bc7dbb30248c",
+        "backend/app/causallab.py": "6c2e05785e6f20b7babf0ad87260f5e41a2a3faf87322380f0fc76ef09bbb605",
+        "backend/app/cli.py": "5a6db2bc0c40a847d8d4e0824bfbf56c3ed0aa86dfea88ed6a73f4f1a2e785c8",
+        "backend/app/contracts.py": "9394b4c426c65f49ab519856bcd6cc2af634b2fdde5220f9e3f583289b410de3",
+        "backend/app/driftscan.py": "36ab4b585d7ee70f5f4f3684ddaba3289c82ab9fcfa03d404ec209c0a74c62c9",
+        "backend/app/frontier.py": "d806db327faed95174ada08db85bd6946f4a087cbc7435cc3afff79408322ea8",
+        "backend/app/guardcheck.py": "6a1d92a8ec3862ad721b6c3e0017428963e7a78ca4d74e4439377c1057ec44f6",
+        "backend/app/main.py": "c146be3e0c7513006da6792239e6587aa4c0fda1492497f280175b0ff5de9421",
+        "backend/app/runner.py": "1ce68b15f663e1672e9d0f6269c64f451db6b7aa628530ee8f552ca58d905f2d",
+        "backend/app/store.py": "7a874cd45cfba2124c8d38903c1c8a5af4811968da88e5f1b72393fe872345b5"
+      },
+      "keys": [
+        "coupon",
+        "express",
+        "ignore_mismatch"
+      ],
+      "configurations": 8,
+      "confirmations": 2,
+      "signature": "amount_mismatch",
+      "guards": [
+        "captured_once",
+        "correct_total"
+      ]
+    },
+    "result": {
+      "fixture": "checkout",
+      "state": "COMPLETE",
+      "reason": null,
+      "snapshot": {
+        "working": {
+          "coupon": false,
+          "express": false,
+          "ignore_mismatch": true
+        },
+        "failing": {
+          "coupon": true,
+          "express": true,
+          "ignore_mismatch": false
+        }
+      },
+      "keys": [
+        "coupon",
+        "express",
+        "ignore_mismatch"
+      ],
+      "expected": 8,
+      "conclusive": 8,
+      "rows": [
+        {
+          "mask": 7,
+          "config": {
+            "coupon": false,
+            "express": false,
+            "ignore_mismatch": true
+          },
+          "trials": [
+            {
+              "id": "77771f57-f717-4a14-b460-410561a09632",
+              "elapsed_ms": 1813,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            },
+            {
+              "id": "7e0a293a-64fd-4be1-9eac-6b94b7d266ce",
+              "elapsed_ms": 1234,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            }
+          ],
+          "verdict": "VERIFIED",
+          "reason": null,
+          "inherited": [],
+          "newly_failed": []
+        },
+        {
+          "mask": 0,
+          "config": {
+            "coupon": true,
+            "express": true,
+            "ignore_mismatch": false
+          },
+          "trials": [
+            {
+              "id": "a131a228-6398-4d73-b96c-e1065b66687f",
+              "elapsed_ms": 1234,
+              "outcome": {
+                "target": "FAIL",
+                "signature": "amount_mismatch",
+                "guards": {
+                  "captured_once": false,
+                  "correct_total": false
+                }
+              }
+            },
+            {
+              "id": "886d009b-2979-446d-b489-79106b1cad2a",
+              "elapsed_ms": 1171,
+              "outcome": {
+                "target": "FAIL",
+                "signature": "amount_mismatch",
+                "guards": {
+                  "captured_once": false,
+                  "correct_total": false
+                }
+              }
+            }
+          ],
+          "verdict": "REPRODUCED",
+          "reason": null,
+          "inherited": [],
+          "newly_failed": []
+        },
+        {
+          "mask": 1,
+          "config": {
+            "coupon": false,
+            "express": true,
+            "ignore_mismatch": false
+          },
+          "trials": [
+            {
+              "id": "a8924827-1c29-49d3-9460-bd40e091b386",
+              "elapsed_ms": 1202,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            },
+            {
+              "id": "ee846fdd-cb83-4f67-86a7-d83dacdf74f4",
+              "elapsed_ms": 1186,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            }
+          ],
+          "verdict": "VERIFIED",
+          "reason": null,
+          "inherited": [],
+          "newly_failed": []
+        },
+        {
+          "mask": 2,
+          "config": {
+            "coupon": true,
+            "express": false,
+            "ignore_mismatch": false
+          },
+          "trials": [
+            {
+              "id": "d9771744-d221-4995-8b50-6234fc1de50a",
+              "elapsed_ms": 1140,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            },
+            {
+              "id": "50e53124-d790-4a9f-83d3-11a70fecfbf4",
+              "elapsed_ms": 1186,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            }
+          ],
+          "verdict": "VERIFIED",
+          "reason": null,
+          "inherited": [],
+          "newly_failed": []
+        },
+        {
+          "mask": 4,
+          "config": {
+            "coupon": true,
+            "express": true,
+            "ignore_mismatch": true
+          },
+          "trials": [
+            {
+              "id": "4b4a874f-dd5e-47ec-a002-a525914226bb",
+              "elapsed_ms": 1202,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": false,
+                  "correct_total": false
+                }
+              }
+            },
+            {
+              "id": "6314daae-7bbf-4611-a88c-5e8c21d71285",
+              "elapsed_ms": 1015,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": false,
+                  "correct_total": false
+                }
+              }
+            }
+          ],
+          "verdict": "REJECTED",
+          "reason": null,
+          "inherited": [
+            "captured_once",
+            "correct_total"
+          ],
+          "newly_failed": []
+        },
+        {
+          "mask": 3,
+          "config": {
+            "coupon": false,
+            "express": false,
+            "ignore_mismatch": false
+          },
+          "trials": [
+            {
+              "id": "cf740422-dd66-474e-b20e-8cf028cbe929",
+              "elapsed_ms": 1015,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            },
+            {
+              "id": "f58b7031-f282-4a9c-8d22-1645580c679d",
+              "elapsed_ms": 1186,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            }
+          ],
+          "verdict": "VERIFIED",
+          "reason": null,
+          "inherited": [],
+          "newly_failed": []
+        },
+        {
+          "mask": 5,
+          "config": {
+            "coupon": false,
+            "express": true,
+            "ignore_mismatch": true
+          },
+          "trials": [
+            {
+              "id": "6b2e29f5-d1a6-4879-9c97-7e1bbc203d12",
+              "elapsed_ms": 1063,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            },
+            {
+              "id": "0380f836-a111-4ce2-86ee-22be688e5113",
+              "elapsed_ms": 1188,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            }
+          ],
+          "verdict": "VERIFIED",
+          "reason": null,
+          "inherited": [],
+          "newly_failed": []
+        },
+        {
+          "mask": 6,
+          "config": {
+            "coupon": true,
+            "express": false,
+            "ignore_mismatch": true
+          },
+          "trials": [
+            {
+              "id": "e2644c7c-3043-4dec-97f2-aed2a048c339",
+              "elapsed_ms": 1313,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            },
+            {
+              "id": "a08c90bd-3b7a-45ca-bbca-cd367b14239d",
+              "elapsed_ms": 1218,
+              "outcome": {
+                "target": "PASS",
+                "signature": null,
+                "guards": {
+                  "captured_once": true,
+                  "correct_total": true
+                }
+              }
+            }
+          ],
+          "verdict": "VERIFIED",
+          "reason": null,
+          "inherited": [],
+          "newly_failed": []
+        }
+      ],
+      "repairs_from_f": [
+        {
+          "changes": [
+            "coupon"
+          ],
+          "mask": 1,
+          "reversals": {
+            "coupon": 0
+          }
+        },
+        {
+          "changes": [
+            "express"
+          ],
+          "mask": 2,
+          "reversals": {
+            "express": 0
+          }
+        }
+      ],
+      "triggers_from_g": [
+        {
+          "changes": [
+            "coupon",
+            "express",
+            "ignore_mismatch"
+          ],
+          "mask": 0,
+          "reversals": {
+            "coupon": 1,
+            "express": 2,
+            "ignore_mismatch": 4
+          }
+        }
+      ]
+    },
+    "trials": [
+      {
+        "mask": 7,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:01.045190+00:00",
+        "ended": "2026-12-23T15:19:02.865379+00:00",
+        "id": "77771f57-f717-4a14-b460-410561a09632",
+        "elapsed_ms": 1813,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 7,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:02.874030+00:00",
+        "ended": "2026-12-23T15:19:04.112806+00:00",
+        "id": "7e0a293a-64fd-4be1-9eac-6b94b7d266ce",
+        "elapsed_ms": 1234,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 0,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:04.123574+00:00",
+        "ended": "2026-12-23T15:19:05.366997+00:00",
+        "id": "a131a228-6398-4d73-b96c-e1065b66687f",
+        "elapsed_ms": 1234,
+        "outcome": {
+          "target": "FAIL",
+          "signature": "amount_mismatch",
+          "guards": {
+            "captured_once": false,
+            "correct_total": false
+          }
+        }
+      },
+      {
+        "mask": 0,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:05.371992+00:00",
+        "ended": "2026-12-23T15:19:06.549562+00:00",
+        "id": "886d009b-2979-446d-b489-79106b1cad2a",
+        "elapsed_ms": 1171,
+        "outcome": {
+          "target": "FAIL",
+          "signature": "amount_mismatch",
+          "guards": {
+            "captured_once": false,
+            "correct_total": false
+          }
+        }
+      },
+      {
+        "mask": 1,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:06.554051+00:00",
+        "ended": "2026-12-23T15:19:07.765460+00:00",
+        "id": "a8924827-1c29-49d3-9460-bd40e091b386",
+        "elapsed_ms": 1202,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 1,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:07.770326+00:00",
+        "ended": "2026-12-23T15:19:08.972127+00:00",
+        "id": "ee846fdd-cb83-4f67-86a7-d83dacdf74f4",
+        "elapsed_ms": 1186,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 2,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:08.976477+00:00",
+        "ended": "2026-12-23T15:19:10.122502+00:00",
+        "id": "d9771744-d221-4995-8b50-6234fc1de50a",
+        "elapsed_ms": 1140,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 2,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:10.126865+00:00",
+        "ended": "2026-12-23T15:19:11.318248+00:00",
+        "id": "50e53124-d790-4a9f-83d3-11a70fecfbf4",
+        "elapsed_ms": 1186,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 4,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:11.327454+00:00",
+        "ended": "2026-12-23T15:19:12.544500+00:00",
+        "id": "4b4a874f-dd5e-47ec-a002-a525914226bb",
+        "elapsed_ms": 1202,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": false,
+            "correct_total": false
+          }
+        }
+      },
+      {
+        "mask": 4,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:12.550010+00:00",
+        "ended": "2026-12-23T15:19:13.572980+00:00",
+        "id": "6314daae-7bbf-4611-a88c-5e8c21d71285",
+        "elapsed_ms": 1015,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": false,
+            "correct_total": false
+          }
+        }
+      },
+      {
+        "mask": 3,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:13.577354+00:00",
+        "ended": "2026-12-23T15:19:14.591683+00:00",
+        "id": "cf740422-dd66-474e-b20e-8cf028cbe929",
+        "elapsed_ms": 1015,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 3,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:14.595973+00:00",
+        "ended": "2026-12-23T15:19:15.797744+00:00",
+        "id": "f58b7031-f282-4a9c-8d22-1645580c679d",
+        "elapsed_ms": 1186,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 5,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:15.804582+00:00",
+        "ended": "2026-12-23T15:19:16.874045+00:00",
+        "id": "6b2e29f5-d1a6-4879-9c97-7e1bbc203d12",
+        "elapsed_ms": 1063,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 5,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:16.879157+00:00",
+        "ended": "2026-12-23T15:19:18.073460+00:00",
+        "id": "0380f836-a111-4ce2-86ee-22be688e5113",
+        "elapsed_ms": 1188,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 6,
+        "attempt": 1,
+        "started": "2026-12-23T15:19:18.080924+00:00",
+        "ended": "2026-12-23T15:19:19.413491+00:00",
+        "id": "e2644c7c-3043-4dec-97f2-aed2a048c339",
+        "elapsed_ms": 1313,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      },
+      {
+        "mask": 6,
+        "attempt": 2,
+        "started": "2026-12-23T15:19:19.419215+00:00",
+        "ended": "2026-12-23T15:19:20.647974+00:00",
+        "id": "a08c90bd-3b7a-45ca-bbca-cd367b14239d",
+        "elapsed_ms": 1218,
+        "outcome": {
+          "target": "PASS",
+          "signature": null,
+          "guards": {
+            "captured_once": true,
+            "correct_total": true
+          }
+        }
+      }
+    ]
+  },
+  "investigation_sha256": "56428857a03d4687132ec5a3be63b6b9077a6441e876219b8682dd5b55f29b97",
+  "checksum_format": "Sorted compact JSON, ASCII escapes, UTF-8. File hashes normalize CRLF to LF.",
+  "replay": [
+    "Use the reviewed checkout repository matching files_sha256_lf and the pinned image.",
+    "Follow README setup, then run .\\.venv\\Scripts\\python.exe -m backend.app.cli",
+    "Compare target, signature and guards per mask and attempt, then both minimal lists. Ignore IDs and timing."
+  ],
+  "limitations": [
+    "Unsigned evidence. Verify source and image independently. No automatic execution on import.",
+    "Only the synthetic checkout and its two payment guards are covered.",
+    "Incomplete runs cannot establish exhaustive alternatives. Two trials cannot prove determinism."
+  ]
+}

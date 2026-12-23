@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from . import causallab, driftscan, runner
+from . import causallab, driftscan, runner, replay
 
 
 def now():
@@ -28,6 +28,10 @@ class Store:
                     mask INTEGER NOT NULL, attempt INTEGER NOT NULL,
                     started TEXT NOT NULL, ended TEXT NOT NULL, data TEXT NOT NULL,
                     UNIQUE(run_id,mask,attempt));
+                CREATE TABLE IF NOT EXISTS seals(
+                    run_id TEXT PRIMARY KEY REFERENCES runs(id), checksum TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS replays(
+                    child TEXT PRIMARY KEY REFERENCES runs(id), parent TEXT REFERENCES runs(id));
             """)
             db.execute("""UPDATE runs SET ended=?, state='UNRESOLVED',
                           reason='INTERRUPTED' WHERE ended IS NULL""", (now(),))
@@ -47,26 +51,50 @@ class Store:
         finally:
             db.close()
 
-    def reserve(self, manifest):
+    def reserve(self, manifest, parent=None):
         uid = str(uuid4())
         with self.db() as db:
             db.execute("""INSERT INTO runs(id,started,state,snapshot,manifest)
                           VALUES(?,?,'RUNNING',?,?)""",
                        (uid, now(), driftscan.checkout().model_dump_json(), json.dumps(manifest)))
+            if parent:
+                db.execute("INSERT INTO replays VALUES(?,?)", (uid, parent))
         return uid
+
+    def parent(self, uid):
+        with self.db() as db:
+            row = db.execute("SELECT parent FROM replays WHERE child=?", (uid,)).fetchone()
+            return row[0] if row else None
+
+    def sealed(self, record):
+        with self.db() as db:
+            row = db.execute("SELECT checksum FROM seals WHERE run_id=?", (record["id"],)).fetchone()
+        if row:
+            return row[0] == replay.checksum(record)
+        # Prior builds had no seal table. Accept only matching archived evidence.
+        from .bugdna import ROOT
+        for filename in ("checkout-091e16d5.json", "checkout-S005.json"):
+            path = ROOT / "evidence" / filename
+            if path.is_file() and replay.load(path)["investigation_sha256"] == replay.checksum(record):
+                return True
+        return False
 
     def history(self):
         with self.db() as db:
             return [dict(row) for row in db.execute("""
-                SELECT r.id, r.started, r.ended, r.state, r.reason,
+                SELECT r.id, r.started, r.ended, r.state, r.reason, p.parent AS parent_id,
                        count(t.id) AS completed, r.active_trial IS NOT NULL AND
                        r.ended IS NOT NULL AS blocked
                 FROM runs r LEFT JOIN trials t ON t.run_id=r.id
+                LEFT JOIN replays p ON p.child=r.id
                 GROUP BY r.id ORDER BY r.started DESC""")]
 
-    def read(self, uid):
-        with self.db() as db:
-            db.execute("BEGIN")
+    def read(self, uid, db=None):
+        if db is None:
+            with self.db() as connection:
+                connection.execute("BEGIN")
+                return self.read(uid, connection)
+        if db is not None:
             record = db.execute("SELECT * FROM runs WHERE id=?", (uid,)).fetchone()
             if not record:
                 return None
@@ -109,6 +137,7 @@ class Store:
             with self.db() as db:
                 db.execute("UPDATE runs SET ended=?, state=?, reason=?, result=? WHERE id=?",
                            (now(), result.state, result.reason, result.model_dump_json(), uid))
+                db.execute("INSERT INTO seals VALUES(?,?)", (uid, replay.checksum(self.read(uid, db))))
         except Exception:
             # Never expose exception text or claim success on worker failure.
             with self.db() as db:

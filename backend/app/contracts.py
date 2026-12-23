@@ -60,8 +60,12 @@ class Candidate(Strict):
     reversals: dict[Key, int]
 
 
+FixtureId = Literal["checkout", "single", "pair", "triple", "timezone", "independent",
+                    "parity", "fallback", "unrelated", "unstable"]
+
+
 class Investigation(Strict):
-    fixture: Literal["checkout"] = "checkout"
+    fixture: FixtureId = "checkout"
     state: Literal["COMPLETE", "INCONCLUSIVE", "UNRESOLVED"]
     reason: str | None
     snapshot: Snapshot

@@ -1,7 +1,7 @@
 export type Config = Record<string, boolean>
 type Snapshot = {working: Config; failing: Config}
 export type Fixture = {id:string; name:string; keys:string[]; snapshot:Snapshot; confirmations:number}
-export type Summary = {id:string; started:string; ended:string|null; state:string; reason:string|null; completed:number; blocked:number}
+export type Summary = {id:string; parent_id?:string; started:string; ended:string|null; state:string; reason:string|null; completed:number; blocked:number}
 type Outcome = {target?:string; signature?:string; guards?:Config; reason?:string}
 type Trial = {id:string; elapsed_ms:number; outcome:Outcome}
 export type Row = {mask:number; verdict:string; config:Config; reason:string|null; trials:Trial[]}

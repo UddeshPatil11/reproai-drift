@@ -1,5 +1,24 @@
 from .contracts import Snapshot
 
+FACTORS = {
+    "single": ("discount",),
+    "pair": ("correct_price", "standard_shipping"),
+    "triple": ("correct_price", "domestic", "standard_shipping"),
+    "timezone": ("billing_utc", "receipt_format"),
+    "independent": ("correct_fee", "correct_tax"),
+    "parity": ("discount_a", "discount_b", "discount_c"),
+    "fallback": ("direct", "fallback_enabled", "fallback_ready"),
+    "unrelated": ("feed", "local_price"),
+    "unstable": ("cache", "stable_price"),
+}
+
+
+def snapshot(case):
+    if case == "checkout":
+        return checkout()
+    keys = FACTORS[case]
+    return Snapshot(working=dict.fromkeys(keys, True), failing=dict.fromkeys(keys, False))
+
 
 def checkout():
     return Snapshot(

@@ -1,5 +1,36 @@
 # ReproAI Drift — local checkout dashboard
 
+## S006 · DriftBench and independent replay
+
+Restart an older local server after rebuilding the frontend. Use the S005
+setup below. **DriftBench** displays the saved synthetic evaluation with JSON
+and CSV downloads. See [the benchmark report](docs/BENCHMARK_REPORT.md)
+for the oracle, costs, failure analysis and commands to run fresh sweeps.
+
+Choose a completed checkout in **History → BugDNA → Verify and replay**.
+The service checks the stored checksum, approved manifest, snapshot, trial
+identities, check outcomes and recomputed frontier before reserving a new run.
+Replays have their own trial IDs. The dashboard compares each mask, attempt,
+signature, guard, verdict and minimal-set membership with the parent. It
+ignores elapsed times and never accepts uploaded code or execution parameters.
+Missing, incomplete or incompatible sources cannot start a replay. S005 runs
+require a matching reviewed archive. S006 uses local completion checksums.
+The S005 compatibility manifest pins the same checkout source and image,
+while the S006 host implementation differs.
+
+Offline verification of the two recorded bundles requires no Docker access.
+An unsigned checksum is not a proof of origin. Treat external files as data.
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.app.replay evidence/checkout-091e16d5.json evidence/replay-S006.json
+```
+
+For the S006 browser regression, use an idle local workspace containing the
+reviewed investigation 091e16d5. Start a temporary loopback server on a SQLite
+backup with `.\.venv\Scripts\python.exe -m backend.tests.s006_server`.
+In another terminal run `Set-Location frontend` then `node replay.mjs`.
+This runs actual Docker trials. Stop the temporary server with Ctrl+C.
+
 ## S005 · Windows PowerShell startup
 
 Use Python 3.12, Node.js 24 with npm, and Docker Desktop running Linux containers
@@ -33,7 +64,7 @@ inspect each map node, or expand an experiment to compare the payment guards.
 History reopens stored runs. **Export BugDNA** downloads a JSON record for a
 terminal run, including partial evidence when applicable. Checksum verification
 does not authenticate the author. Replay instructions require a matching local
-checkout and image. Automatic import and replay are outside S005.
+checkout and image. S006 adds automated replay of validated local history.
 
 SQLite uses `artifacts/drift.sqlite3`. Each trial is saved separately. On
 restart a stranded investigation becomes UNRESOLVED. If cleanup is uncertain,

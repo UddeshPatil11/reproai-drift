@@ -9,12 +9,12 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from filelock import FileLock
 from pydantic import ValidationError
 
-from . import bugdna, driftscan, runner
+from . import bugdna, driftscan, runner, replay
 from .contracts import Strict
 from .guardcheck import unique
 from .store import Store
@@ -97,8 +97,11 @@ def create_app(path=bugdna.ROOT / "artifacts/drift.sqlite3", run=runner.run):
             Start.model_validate(json.loads(body.decode(), object_pairs_hook=unique))
         except (ValueError, ValidationError, RecursionError):
             raise HTTPException(422, "INVALID_INPUT")
+        return enqueue()
+
+    def enqueue(parent=None):
         try:
-            uid = app.state.store.reserve(bugdna.manifest())
+            uid = app.state.store.reserve(bugdna.manifest(), parent)
         except sqlite3.IntegrityError:
             raise HTTPException(409, "BUSY")
         except (OSError, ValueError):
@@ -120,6 +123,49 @@ def create_app(path=bugdna.ROOT / "artifacts/drift.sqlite3", run=runner.run):
             raise HTTPException(409, "NOT_TERMINAL")
         return JSONResponse(bugdna.export(record), headers={
             "Content-Disposition": f'attachment; filename="bugdna-{uid}.json"'})
+
+    def verified(uid):
+        record = read(uid)
+        try:
+            if not app.state.store.sealed(record):
+                raise ValueError("missing reference digest")
+            replay.verify(bugdna.export(record))
+        except (ValueError, OSError, TypeError, KeyError, AttributeError, IndexError, RecursionError):
+            raise HTTPException(409, "REPLAY_UNAVAILABLE")
+        return record
+
+    @app.post(PREFIX + "/runs/{uid}/replays")
+    async def rerun(uid: UUID, request: Request):
+        if request.headers.get("content-type","").split(";")[0] != "application/json":
+            raise HTTPException(415, "MEDIA_TYPE")
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > 4096:
+                raise HTTPException(413, "TOO_LARGE")
+            body.extend(chunk)
+        if body.strip() != b"{}":
+            raise HTTPException(422, "INVALID_INPUT")
+        verified(uid)
+        return enqueue(str(uid))
+
+    @app.get(PREFIX + "/runs/{uid}/comparison")
+    def comparison(uid: UUID):
+        child = read(uid)
+        parent = app.state.store.parent(str(uid))
+        if not parent:
+            raise HTTPException(409, "NOT_REPLAY")
+        if not child["ended"]:
+            raise HTTPException(409, "NOT_TERMINAL")
+        if child["state"] == "COMPLETE":
+            verified(uid)
+        return replay.compare(verified(parent), child)
+
+    @app.get(PREFIX + "/benchmarks/{format}")
+    def benchmarks(format: Literal["json", "csv"]):
+        path = bugdna.ROOT / "evidence" / ("driftbench-S006." + format)
+        if not path.is_file():
+            raise HTTPException(404, "NOT_EVALUATED")
+        return FileResponse(path, media_type="application/json" if format=="json" else "text/csv")
 
     dist = bugdna.ROOT / "frontend/dist"
     if dist.is_dir():

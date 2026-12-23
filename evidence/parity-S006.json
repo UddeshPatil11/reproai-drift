@@ -1,0 +1,391 @@
+{
+  "seconds": 18.25,
+  "result": {
+    "fixture": "parity",
+    "state": "COMPLETE",
+    "reason": null,
+    "snapshot": {
+      "working": {
+        "discount_a": true,
+        "discount_b": true,
+        "discount_c": true
+      },
+      "failing": {
+        "discount_a": false,
+        "discount_b": false,
+        "discount_c": false
+      }
+    },
+    "keys": [
+      "discount_a",
+      "discount_b",
+      "discount_c"
+    ],
+    "expected": 8,
+    "conclusive": 8,
+    "rows": [
+      {
+        "mask": 7,
+        "config": {
+          "discount_a": true,
+          "discount_b": true,
+          "discount_c": true
+        },
+        "trials": [
+          {
+            "id": "24da7ec9-8fa3-439e-ac8d-ed958be007d0",
+            "elapsed_ms": 1281,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          },
+          {
+            "id": "c14c4518-5a4e-42ed-8595-851696848945",
+            "elapsed_ms": 1077,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          }
+        ],
+        "verdict": "VERIFIED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      },
+      {
+        "mask": 0,
+        "config": {
+          "discount_a": false,
+          "discount_b": false,
+          "discount_c": false
+        },
+        "trials": [
+          {
+            "id": "c2e7eec2-118b-4e1f-acd6-a9b42fd80643",
+            "elapsed_ms": 1109,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          },
+          {
+            "id": "29135cc1-bb3d-4678-a98d-16d816de6a96",
+            "elapsed_ms": 1093,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          }
+        ],
+        "verdict": "REPRODUCED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      },
+      {
+        "mask": 1,
+        "config": {
+          "discount_a": true,
+          "discount_b": false,
+          "discount_c": false
+        },
+        "trials": [
+          {
+            "id": "f37a8fe1-5c27-4de8-bb1a-7759f0bf85ca",
+            "elapsed_ms": 1030,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          },
+          {
+            "id": "63cc62c6-a4bd-47e9-b7c2-674129361e71",
+            "elapsed_ms": 1125,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          }
+        ],
+        "verdict": "VERIFIED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      },
+      {
+        "mask": 2,
+        "config": {
+          "discount_a": false,
+          "discount_b": true,
+          "discount_c": false
+        },
+        "trials": [
+          {
+            "id": "207ce176-bd48-4023-b51d-a0b9b8da6727",
+            "elapsed_ms": 1077,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          },
+          {
+            "id": "9a176349-524c-47b1-9844-c1df2c2232dc",
+            "elapsed_ms": 1344,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          }
+        ],
+        "verdict": "VERIFIED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      },
+      {
+        "mask": 4,
+        "config": {
+          "discount_a": false,
+          "discount_b": false,
+          "discount_c": true
+        },
+        "trials": [
+          {
+            "id": "58771a77-2d07-48ff-92d4-a923addbf044",
+            "elapsed_ms": 1172,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          },
+          {
+            "id": "c5915048-1401-4a05-8fa4-808c855cdf32",
+            "elapsed_ms": 1061,
+            "outcome": {
+              "target": "PASS",
+              "signature": null,
+              "guards": {
+                "captured_once": true,
+                "correct_total": true
+              }
+            }
+          }
+        ],
+        "verdict": "VERIFIED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      },
+      {
+        "mask": 3,
+        "config": {
+          "discount_a": true,
+          "discount_b": true,
+          "discount_c": false
+        },
+        "trials": [
+          {
+            "id": "94185d5e-3999-4b94-92c5-34a1743088d8",
+            "elapsed_ms": 1063,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          },
+          {
+            "id": "29160860-6fbd-4d67-b0cd-c426a5bb01eb",
+            "elapsed_ms": 1280,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          }
+        ],
+        "verdict": "REPRODUCED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      },
+      {
+        "mask": 5,
+        "config": {
+          "discount_a": true,
+          "discount_b": false,
+          "discount_c": true
+        },
+        "trials": [
+          {
+            "id": "f84d1c09-3e7b-4435-a1d4-70db7d7630b8",
+            "elapsed_ms": 1031,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          },
+          {
+            "id": "0a93bccb-5e2f-41c7-84e3-dd82de02f78e",
+            "elapsed_ms": 1093,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          }
+        ],
+        "verdict": "REPRODUCED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      },
+      {
+        "mask": 6,
+        "config": {
+          "discount_a": false,
+          "discount_b": true,
+          "discount_c": true
+        },
+        "trials": [
+          {
+            "id": "b8fa5811-e085-4fc4-bc00-4c0863dcf48a",
+            "elapsed_ms": 1234,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          },
+          {
+            "id": "0b77f813-2826-4098-8372-7d0ed83660b2",
+            "elapsed_ms": 1156,
+            "outcome": {
+              "target": "FAIL",
+              "signature": "amount_mismatch",
+              "guards": {
+                "captured_once": false,
+                "correct_total": false
+              }
+            }
+          }
+        ],
+        "verdict": "REPRODUCED",
+        "reason": null,
+        "inherited": [],
+        "newly_failed": []
+      }
+    ],
+    "repairs_from_f": [
+      {
+        "changes": [
+          "discount_a"
+        ],
+        "mask": 1,
+        "reversals": {
+          "discount_a": 0
+        }
+      },
+      {
+        "changes": [
+          "discount_b"
+        ],
+        "mask": 2,
+        "reversals": {
+          "discount_b": 0
+        }
+      },
+      {
+        "changes": [
+          "discount_c"
+        ],
+        "mask": 4,
+        "reversals": {
+          "discount_c": 0
+        }
+      }
+    ],
+    "triggers_from_g": [
+      {
+        "changes": [
+          "discount_a"
+        ],
+        "mask": 6,
+        "reversals": {
+          "discount_a": 7
+        }
+      },
+      {
+        "changes": [
+          "discount_b"
+        ],
+        "mask": 5,
+        "reversals": {
+          "discount_b": 7
+        }
+      },
+      {
+        "changes": [
+          "discount_c"
+        ],
+        "mask": 3,
+        "reversals": {
+          "discount_c": 7
+        }
+      }
+    ]
+  }
+}
