@@ -3,10 +3,11 @@ type Snapshot = {working: Config; failing: Config}
 export type Fixture = {id:string; name:string; keys:string[]; snapshot:Snapshot; confirmations:number}
 export type Summary = {id:string; parent_id?:string; started:string; ended:string|null; state:string; reason:string|null; completed:number; blocked:number}
 type Outcome = {target?:string; signature?:string; guards?:Config; reason?:string}
-type Trial = {id:string; elapsed_ms:number; outcome:Outcome}
+type Trial = {id:string; elapsed_ms:number; outcome:Outcome; phases_ms?:Record<string,number>; timeout_phase?:string}
 export type Row = {mask:number; verdict:string; config:Config; reason:string|null; trials:Trial[]}
 export type Run = Omit<Summary,'completed'|'blocked'> & {
   snapshot:Snapshot; manifest:{keys:string[]; configurations:number; confirmations:number; fixture_id:string}
+  provenance?:{runtime:Record<string,string>;policy:object;parent:null|{id:string;sha256:string}}
   trials:(Trial & {mask:number;attempt:number})[]
   result:null | {rows:Row[]; conclusive:number; repairs_from_f:{mask:number;changes:string[]}[]|null;
     triggers_from_g:{mask:number;changes:string[]}[]|null}

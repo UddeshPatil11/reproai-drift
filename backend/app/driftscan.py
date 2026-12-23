@@ -1,6 +1,13 @@
 from .contracts import Snapshot
 
+WIDE = {
+    "routes": ("a_depot", "b_carrier", "c_depot", "d_carrier"),
+    "quorum": tuple(f"vote_{i}" for i in range(5)),
+    "shards": tuple(f"warehouse_{i}" for i in range(6)),
+}
+
 FACTORS = {
+    **WIDE,
     "single": ("discount",),
     "pair": ("correct_price", "standard_shipping"),
     "triple": ("correct_price", "domestic", "standard_shipping"),

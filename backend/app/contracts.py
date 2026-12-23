@@ -42,6 +42,8 @@ class Trial(Strict):
     id: UUID
     elapsed_ms: int = Field(ge=0)
     outcome: Report | Failure
+    phases_ms: dict[Key, Annotated[int, Field(ge=0)]] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    timeout_phase: Key | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class Experiment(Strict):
@@ -61,7 +63,7 @@ class Candidate(Strict):
 
 
 FixtureId = Literal["checkout", "single", "pair", "triple", "timezone", "independent",
-                    "parity", "fallback", "unrelated", "unstable"]
+                    "parity", "fallback", "unrelated", "unstable", "routes", "quorum", "shards"]
 
 
 class Investigation(Strict):

@@ -5,7 +5,8 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from . import causallab, driftscan, runner, replay
+from . import bugdna, causallab, driftscan, runner, replay
+from .awake import active_sweep
 
 
 def now():
@@ -30,6 +31,8 @@ class Store:
                     UNIQUE(run_id,mask,attempt));
                 CREATE TABLE IF NOT EXISTS seals(
                     run_id TEXT PRIMARY KEY REFERENCES runs(id), checksum TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS provenance(
+                    run_id TEXT PRIMARY KEY REFERENCES runs(id), metadata TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS replays(
                     child TEXT PRIMARY KEY REFERENCES runs(id), parent TEXT REFERENCES runs(id));
             """)
@@ -57,8 +60,11 @@ class Store:
             db.execute("""INSERT INTO runs(id,started,state,snapshot,manifest)
                           VALUES(?,?,'RUNNING',?,?)""",
                        (uid, now(), driftscan.checkout().model_dump_json(), json.dumps(manifest)))
+            link = None
             if parent:
                 db.execute("INSERT INTO replays VALUES(?,?)", (uid, parent))
+                link = {"id": parent, "sha256": replay.checksum(self.read(parent, db))}
+            db.execute("INSERT INTO provenance VALUES(?,?)", (uid, json.dumps(bugdna.provenance(link))))
         return uid
 
     def parent(self, uid):
@@ -100,6 +106,9 @@ class Store:
                 return None
             item = dict(record)
             item.pop("active_trial")
+            metadata = db.execute("SELECT metadata FROM provenance WHERE run_id=?", (uid,)).fetchone()
+            if metadata:
+                item["provenance"] = json.loads(metadata[0])
             for key in ("manifest", "snapshot", "result"):
                 if item[key]:
                     item[key] = json.loads(item[key])
@@ -133,7 +142,8 @@ class Store:
             return trial
 
         try:
-            result = causallab.investigate(tracked)
+            with active_sweep():
+                result = causallab.investigate(tracked)
             with self.db() as db:
                 db.execute("UPDATE runs SET ended=?, state=?, reason=?, result=? WHERE id=?",
                            (now(), result.state, result.reason, result.model_dump_json(), uid))

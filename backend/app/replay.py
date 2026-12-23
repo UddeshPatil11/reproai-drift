@@ -1,5 +1,6 @@
 """Validate observations as data only. No external input selects executable content."""
 import json
+from datetime import datetime
 from uuid import UUID
 
 from . import bugdna, causallab, driftscan
@@ -9,6 +10,7 @@ from .guardcheck import unique
 # Canonical manifest verified against d8563b6 before S006 edits. The checkout
 # fixture, image, input domain and guard definitions remain pinned.
 S005 = "e44e51073e0cec7095cbd3c34bab5f8d6d9c1f8ca2193c205461bac2fa8c64be"
+S006 = "bdfde494d22774e2600b1a00c70c0654c44a0ee9d8e4093dd695a33fac4cc1ee"
 
 
 def checksum(data):
@@ -16,32 +18,52 @@ def checksum(data):
 
 
 def verify(bundle):
-    if bundle["schema_version"] != 1:
-        raise ValueError("unsupported schema")
     item = bundle["investigation"]
+    if bundle["schema_version"] != (2 if "provenance" in item else 1):
+        raise ValueError("unsupported schema")
     if checksum(item) != bundle["investigation_sha256"]:
         raise ValueError("checksum mismatch")
     UUID(item["id"])
     manifest = item["manifest"]
     current = bugdna.manifest()
-    legacy = checksum(manifest) == S005
+    legacy = {S005: "S005_COMPATIBLE", S006: "S006_COMPATIBLE"}.get(checksum(manifest))
     if (not legacy and checksum(manifest) != checksum(current)) or (
             manifest["image"] != current["image"] or
             manifest["files_sha256_lf"]["benchmarks/checkout.py"] !=
             current["files_sha256_lf"]["benchmarks/checkout.py"]):
         raise ValueError("workload unavailable")
+    if legacy and "provenance" in item:
+        raise ValueError("unexpected legacy provenance")
+    if not legacy:
+        evidence = item["provenance"]
+        if evidence["version"] != 2 or evidence["policy"] != bugdna.provenance()["policy"]:
+            raise ValueError("policy mismatch")
+        parent = evidence["parent"]
+        if parent is not None:
+            UUID(parent["id"])
+            if len(parent["sha256"]) != 64 or parent["id"] == item["id"]:
+                raise ValueError("invalid parent reference")
     result = Investigation.model_validate_json(json.dumps(item["result"]))
     if (result.state != "COMPLETE" or item["state"] != result.state or not item["ended"]
             or checksum(item["snapshot"]) != checksum(driftscan.checkout().model_dump())):
         raise ValueError("requires complete local checkout")
     trials = [trial for row in result.rows for trial in row.trials]
-    if len({trial.id for trial in trials}) != 16 or len(item["trials"]) != 16:
+    if len(trials) != 16 or len({trial.id for trial in trials}) != 16 or len(item["trials"]) != 16:
         raise ValueError("invalid trial identities")
+    last = datetime.fromisoformat(item["started"])
+    end = datetime.fromisoformat(item["ended"])
+    if not last.tzinfo or not end.tzinfo:
+        raise ValueError("missing timezone")
     index = 0
     for row in result.rows:
         for attempt, trial in enumerate(row.trials, 1):
             entry = item["trials"][index]
-            measured = {k: entry[k] for k in ("mask", "attempt", "outcome", "elapsed_ms", "id")}
+            start = datetime.fromisoformat(entry["started"])
+            finish = datetime.fromisoformat(entry["ended"])
+            if not last <= start <= finish <= end:
+                raise ValueError("inconsistent trial timestamps")
+            last = finish
+            measured = {k: v for k, v in entry.items() if k not in ("started", "ended")}
             expected = dict(mask=row.mask, attempt=attempt, **trial.model_dump(mode="json"))
             if checksum(measured) != checksum(expected):
                 raise ValueError("trial record mismatch")
@@ -49,7 +71,7 @@ def verify(bundle):
     it = iter(trials)
     if causallab.investigate(lambda _: next(it)) != result:
         raise ValueError("derived verdict mismatch")
-    return "S005_COMPATIBLE" if legacy else "CURRENT"
+    return legacy or "CURRENT"
 
 
 def normalized(record):
@@ -72,6 +94,9 @@ def normalized(record):
 
 
 def compare(parent, child):
+    link = child.get("provenance", {}).get("parent")
+    if link is not None and link != {"id": parent["id"], "sha256": checksum(parent)}:
+        raise ValueError("parent checksum mismatch")
     before, after = normalized(parent), normalized(child)
     differences = []
     for key in sorted(before.keys() | after.keys()):

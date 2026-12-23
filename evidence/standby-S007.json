@@ -1,0 +1,13 @@
+{
+  "source": "Windows System log",
+  "provider": "Microsoft-Windows-Kernel-Power",
+  "query_utc": ["2026-12-23T15:23:00Z", "2026-12-23T15:30:00Z"],
+  "fields": ["event_id", "utc", "first_message_line"],
+  "events": [
+    [506, "2026-12-23T15:24:05.8712380Z", "The system is entering Modern Standby"],
+    [507, "2026-12-23T15:25:34.5924375Z", "The system is exiting Modern Standby"],
+    [506, "2026-12-23T15:25:34.7280411Z", "The system is entering Modern Standby"],
+    [507, "2026-12-23T15:28:13.9209153Z", "The system is exiting Modern Standby"]
+  ],
+  "scope": "Selected timestamps and first lines only. No account, device or host identifiers."
+}

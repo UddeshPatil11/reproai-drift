@@ -1,5 +1,28 @@
 # ReproAI Drift — local checkout dashboard
 
+## S007 · Repeatable demo and reliability checks
+
+With the Python environment, npm dependencies, Chrome and pinned image
+installed as below, run from the repository root in Windows PowerShell.
+Use an idle Docker Desktop Linux engine.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.demo --show
+```
+
+Omit `--show` for headless verification. The launcher builds into a fresh local
+folder, starts an isolated loopback server, investigates checkout, tests a
+false fix, exports and replays evidence, checks the four-to-six-factor dashboard
+and closes the browser and test service. It does not use the regular database.
+See [the demo guide](docs/DEMO.md) and [reliability evaluation](docs/RELIABILITY.md).
+
+Run `.\.venv\Scripts\python.exe -m benchmarks.verify` for offline verification
+of the S007 allocation suite. For the regular dashboard rebuild the frontend
+and restart the server after upgrading. Do not mix old running code and new
+source files. S007 adds checkout provenance, linked parent checksums and Docker
+phase times. On Windows, active sweeps temporarily request protection from
+automatic idle sleep. No persistent power policy is changed.
+
 ## S006 · DriftBench and independent replay
 
 Restart an older local server after rebuilding the frontend. Use the S005

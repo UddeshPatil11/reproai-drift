@@ -1,5 +1,6 @@
 """Score bounded, paired queries over immutable measured trial matrices."""
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -9,6 +10,17 @@ from backend.app.contracts import Investigation
 
 ROOT = Path(__file__).resolve().parents[1]
 ORACLE = json.loads((ROOT / "benchmarks/expected.json").read_text())
+
+
+def wide_oracle():
+    # Independent success criteria: each listed minimal repair is sufficient
+    # when additional working switches are set in these three monotone cases.
+    cases = json.loads((ROOT / "benchmarks/wide_expected.json").read_text())
+    for spec in cases.values():
+        spec["rows"] = "".join(
+            "V" if any(m & fix == fix for fix in spec["repairs"]) else "F"
+            for m in range(1 << spec["factors"]))
+    return cases
 METHODS = ("Diff", "OFAT", "ddmin", "ReproAI")
 VERDICTS = dict(F="REPRODUCED", V="VERIFIED", R="REJECTED",
                 U="INCONCLUSIVE", X="INCONCLUSIVE")
@@ -67,9 +79,9 @@ def query(result, method):
     return [ddmin(full, cause)], [ddmin(full, repair)], visited
 
 
-def score(item, method):
+def score(item, method, oracle=ORACLE):
     result = Investigation.model_validate_json(json.dumps(item["result"]))
-    expected = ORACLE[result.fixture]
+    expected = oracle[result.fixture]
     causes, repairs, visited = query(result, method)
     rows = [r for r in result.rows if r.mask in visited]
     trials = [t for row in rows for t in row.trials]
@@ -88,14 +100,13 @@ def score(item, method):
                 trial_ms=sum(t.elapsed_ms for t in trials))
 
 
-def validate(items):
+def validate(items, oracle=ORACLE):
     seen = set()
     previous = {}
     for item in items:
         result = Investigation.model_validate_json(json.dumps(item["result"]))
         case = result.fixture
-        if item["image"] != runner.IMAGE or item["source"] != (
-                runner.SOURCE if case == "checkout" else runner.PAYMENTS):
+        if item["image"] != runner.IMAGE or item["source"] != runner.harness(case)[1]:
             raise ValueError("unapproved workload")
         trials = [t for row in result.rows for t in row.trials]
         ids = {t.id for t in trials}
@@ -105,7 +116,9 @@ def validate(items):
         ordered = iter(trials)
         if causallab.investigate(lambda _: next(ordered), case) != result:
             raise ValueError("inconsistent matrix")
-        codes = ORACLE[case]["rows"]
+        codes = oracle[case]["rows"]
+        if result.expected != len(codes):
+            raise ValueError("unexpected configuration count")
         match = True
         normalized = {}
         for row in result.rows:
@@ -126,12 +139,12 @@ def validate(items):
         previous[case] = normalized
 
 
-def evaluate(items):
-    wanted = {(i, case) for i in (1, 2) for case in ORACLE}
+def evaluate(items, oracle=ORACLE):
+    wanted = {(i, case) for i in (1, 2) for case in oracle}
     if len(items) != len(wanted) or {(i["repeat"], i["result"]["fixture"]) for i in items} != wanted:
         raise ValueError("two complete sweeps required")
-    validate(items)
-    rows = [score(i, m) for i in items for m in METHODS]
+    validate(items, oracle)
+    rows = [score(i, m, oracle) for i in items for m in METHODS]
     summaries = []
     for method in METHODS:
         subset = [row for row in rows if row["method"] == method]
@@ -140,13 +153,39 @@ def evaluate(items):
             "rejected", "inconclusive", "configurations", "trials", "trial_ms")}
         summaries.append(dict(method=method, scorable=sum(r["required"] is not None for r in subset),
                               proposed=sum(len(r["repairs"]) for r in subset), **totals))
-    return dict(synthetic=True, scenarios=len(ORACLE), expected=ORACLE, summary=summaries,
+    return dict(synthetic=True, scenarios=len(oracle), expected=oracle, summary=summaries,
                 observations=items, comparisons=rows)
 
 
+def wide_results(items):
+    data = evaluate(items, wide_oracle())
+    digest = lambda path: hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    reference = items[0]["engine_files"]
+    if any(i["engine_files"] != reference for i in items):
+        raise ValueError("mixed engine versions")
+    for filename in ("collect.py", "runner.py", "contracts.py", "driftscan.py", "causallab.py",
+                     "guardcheck.py", "frontier.py", "awake.py"):
+        directory = "benchmarks" if filename == "collect.py" else "backend/app"
+        if reference[filename] != digest(ROOT / directory / filename):
+            raise ValueError("engine digest mismatch")
+    data["provenance"] = {name: digest(ROOT / "benchmarks" / name)
+                          for name in ("wide_expected.json", "evaluate.py", "allocation.py")}
+    if data["provenance"]["allocation.py"] != runner.ALLOCATION:
+        raise ValueError("fixture digest mismatch")
+    data["results_sha256"] = hashlib.sha256(json.dumps(
+        data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return data
+
+
 if __name__ == "__main__":
-    data = evaluate([json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines()])
-    path = ROOT / "evidence/driftbench-S006.json"
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("matrix", type=Path)
+    parser.add_argument("--wide", action="store_true")
+    args = parser.parse_args()
+    items = [json.loads(line) for line in args.matrix.read_text().splitlines()]
+    data = wide_results(items) if args.wide else evaluate(items)
+    path = ROOT / "evidence" / ("driftbench-S007.json" if args.wide else "driftbench-S006.json")
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     with path.with_suffix(".csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(data["comparisons"][0]))

@@ -78,7 +78,9 @@ function Details({row}:{row:Row}){
     {row.trials.map((t,i)=><div key={t.id} className="flex flex-wrap items-center gap-3">
       <code>#{i+1} · {t.elapsed_ms} ms</code>
       {t.outcome.reason||t.outcome.signature||t.outcome.target}
+      {t.timeout_phase&&<span className="INCONCLUSIVE">Deadline exceeded during {t.timeout_phase}</span>}
       {t.outcome.guards&&<GuardList values={t.outcome.guards}/>}
+      {t.phases_ms&&<small className="w-full">{Object.entries(t.phases_ms).map(([name,ms])=>words(name)+' '+ms+' ms').join(' · ')}</small>}
     </div>)}
   </div>
 }

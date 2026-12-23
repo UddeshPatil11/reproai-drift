@@ -11,9 +11,10 @@ from uuid import uuid4
 
 from .contracts import Failure, Trial
 from .guardcheck import parse
-from .driftscan import FACTORS
+from .driftscan import FACTORS, WIDE
 
 PAYMENTS = "02be028dbe2f92d385be855dff036653b464ef1305ed23bc76e708b45709f9f4"
+ALLOCATION = "0065b81832b4e9f787ded5f17ba7c9ffbf4ae2778ef586bab7a0cf10b7c3992f"
 
 IMAGE = "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14"
 SOURCE = "f053bac55a019e4009f7c77cbdb9789598e855c306f12ad843eebb8a1b7eef96"
@@ -21,6 +22,30 @@ ENDPOINT = ("npipe:////./pipe/dockerDesktopLinuxEngine" if os.name == "nt"
             else "unix:///var/run/docker.sock")
 LIMIT = 65536
 TRIAL_SECONDS = 10
+MANAGEMENT_SECONDS = 5
+
+
+def harness(case):
+    if case == "checkout":
+        return "checkout.py", SOURCE
+    if case in WIDE:
+        return "allocation.py", ALLOCATION
+    if case in FACTORS:
+        return "payments.py", PAYMENTS
+    raise ValueError("unknown fixture")
+
+
+def timed(phases, name, seconds, call):
+    """Include process startup and scheduler delays in acceptance deadlines."""
+    start = time.monotonic()
+    try:
+        result = call()
+    finally:
+        elapsed = time.monotonic() - start
+        phases[name] = phases.get(name, 0) + round(elapsed * 1000)
+    if elapsed > seconds:
+        raise subprocess.TimeoutExpired(name, seconds)
+    return result
 
 
 class CleanupFailed(Exception):
@@ -116,7 +141,8 @@ def cleanup_pending_create(manage, name):
     raise CleanupFailed
 
 
-def execute(config, name, directory, case="checkout", attempt=1):
+def execute(config, name, directory, case="checkout", attempt=1, phases=None):
+    phases = {} if phases is None else phases
     checkout = case == "checkout"
     if not checkout and case not in FACTORS:
         raise ValueError("unapproved case")
@@ -125,30 +151,37 @@ def execute(config, name, directory, case="checkout", attempt=1):
     keys = ("coupon", "express", "ignore_mismatch") if checkout else FACTORS[case]
     if set(config) != set(keys) or any(type(v) is not bool for v in config.values()):
         raise ValueError("unapproved configuration")
-    filename = "checkout.py" if checkout else "payments.py"
+    filename, expected_hash = harness(case)
     source = (Path(__file__).resolve().parents[2] / "benchmarks" / filename).read_bytes()
     source = source.replace(b"\r\n", b"\n")
-    if hashlib.sha256(source).hexdigest() != (SOURCE if checkout else PAYMENTS):
+    if hashlib.sha256(source).hexdigest() != expected_hash:
         raise ValueError("unapproved fixture")
     base = ["docker", "--config", directory, "--host", ENDPOINT]
     env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "TEMP", "TMP", "HOME")
            if k in os.environ}
 
     def manage(*parts):
-        return subprocess.run(base + list(parts), capture_output=True, check=True,
-                              timeout=5, env=env).stdout.strip()
+        phase = "exit_check" if parts[:2] == ("inspect", "--format") else parts[0]
+        try:
+            return timed(phases, phase, MANAGEMENT_SECONDS, lambda: subprocess.run(
+                base + list(parts), capture_output=True, check=True,
+                timeout=MANAGEMENT_SECONDS, env=env).stdout.strip())
+        except subprocess.TimeoutExpired:
+            raise subprocess.TimeoutExpired(phase, MANAGEMENT_SECONDS) from None
 
     bits = "".join(str(int(config[k])) for k in keys)
     args = ["-I", "-B", "-S", "-", bits if checkout else f"{case}:{bits}:{attempt}"]
     container = None
     # Check the local engine and pinned image before making any stateful request.
-    manage("image", "inspect", "--format", "{{.Id}}", IMAGE)
+    if manage("image", "inspect", "--format", "{{.Id}}", IMAGE) != IMAGE.encode():
+        raise ValueError("image pin mismatch")
     try:
         container = manage("create", "--name", name, "--label", "reproai.trial=" + name,
                            *FLAGS, IMAGE, *args).decode("ascii")
         info = json.loads(manage("inspect", container))[0]
         check_policy(info, name, args)
-        outcome = attached(base + ["start", "-ai", container], source, env)
+        outcome = timed(phases, "execute", TRIAL_SECONDS,
+                        lambda: attached(base + ["start", "-ai", container], source, env))
         if not isinstance(outcome, Failure):
             state = json.loads(manage("inspect", "--format", "{{json .State}}", container))
             if state["Status"] != "exited" or state["ExitCode"] or state["OOMKilled"]:
@@ -166,14 +199,22 @@ def execute(config, name, directory, case="checkout", attempt=1):
 
 def run(config, *, trial_id=None, case="checkout", attempt=1):
     trial_id = trial_id or uuid4()
+    phases = {}
+    timeout_phase = None
     start = time.monotonic()
     try:
         with tempfile.TemporaryDirectory() as directory:
-            outcome = execute(config, "drift-" + trial_id.hex, directory, case, attempt)
-    except CleanupFailed:
+            outcome = execute(config, "drift-" + trial_id.hex, directory, case, attempt, phases)
+            if getattr(outcome, "reason", None) == "TIMEOUT":
+                timeout_phase = "execute"
+    except CleanupFailed as error:
+        if isinstance(error.__cause__, subprocess.TimeoutExpired):
+            timeout_phase = "cleanup"
         outcome = Failure(reason="CLEANUP_FAILED")
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as error:
+        timeout_phase = error.cmd if isinstance(error.cmd, str) else "execute"
         outcome = Failure(reason="TIMEOUT")
     except (OSError, ValueError, TypeError, KeyError, IndexError, subprocess.SubprocessError):
         outcome = Failure(reason="RUNNER_ERROR")
-    return Trial(id=trial_id, outcome=outcome, elapsed_ms=int((time.monotonic() - start) * 1000))
+    return Trial(id=trial_id, outcome=outcome, elapsed_ms=int((time.monotonic() - start) * 1000),
+                 phases_ms=phases, timeout_phase=timeout_phase)

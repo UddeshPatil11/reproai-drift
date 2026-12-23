@@ -27,7 +27,8 @@ class Start(Strict):
     fixture_id: Literal["checkout"]
 
 
-def create_app(path=bugdna.ROOT / "artifacts/drift.sqlite3", run=runner.run):
+def create_app(path=bugdna.ROOT / "artifacts/drift.sqlite3", run=runner.run, *,
+               dist=bugdna.ROOT / "frontend/dist"):
     token = secrets.token_urlsafe(32)
 
     @asynccontextmanager
@@ -121,6 +122,8 @@ def create_app(path=bugdna.ROOT / "artifacts/drift.sqlite3", run=runner.run):
         record = read(uid)
         if not record["ended"]:
             raise HTTPException(409, "NOT_TERMINAL")
+        if record["state"] == "COMPLETE":
+            verified(uid)
         return JSONResponse(bugdna.export(record), headers={
             "Content-Disposition": f'attachment; filename="bugdna-{uid}.json"'})
 
@@ -158,16 +161,20 @@ def create_app(path=bugdna.ROOT / "artifacts/drift.sqlite3", run=runner.run):
             raise HTTPException(409, "NOT_TERMINAL")
         if child["state"] == "COMPLETE":
             verified(uid)
-        return replay.compare(verified(parent), child)
+        try:
+            return replay.compare(verified(parent), child)
+        except ValueError:
+            raise HTTPException(409, "PARENT_MISMATCH")
 
+    @app.get(PREFIX + "/benchmarks/wide/{format}")
     @app.get(PREFIX + "/benchmarks/{format}")
-    def benchmarks(format: Literal["json", "csv"]):
-        path = bugdna.ROOT / "evidence" / ("driftbench-S006." + format)
+    def benchmarks(request: Request, format: Literal["json", "csv"]):
+        stage = "S007" if "/wide/" in request.url.path else "S006"
+        path = bugdna.ROOT / "evidence" / ("driftbench-" + stage + "." + format)
         if not path.is_file():
             raise HTTPException(404, "NOT_EVALUATED")
         return FileResponse(path, media_type="application/json" if format=="json" else "text/csv")
 
-    dist = bugdna.ROOT / "frontend/dist"
     if dist.is_dir():
         # Windows registry associations can map JavaScript modules to text/plain.
         mimetypes.add_type("text/javascript", ".js")

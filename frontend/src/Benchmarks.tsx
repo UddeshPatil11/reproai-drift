@@ -11,35 +11,50 @@ type Observation = {
   repeat:number; oracle_match:boolean; reproduced:boolean|null; seconds:number
   result:{fixture:string; state:string; conclusive:number; expected:number}
 }
-type Bench = {scenarios:number; summary:Score[]; observations:Observation[]}
+type Bench = {scenarios:number; summary:Score[]; observations:Observation[]; results_sha256?:string}
 const fraction=(x:number,y:number)=> y ? x+' / '+y : '—'
 
 export function Benchmarks(){
   const [data,setData]=useState<Bench>()
   const [error,setError]=useState('')
-  useEffect(()=>{get<Bench>('/benchmarks/json').then(setData).catch(e=>setError(String(e)))},[])
+  const [wide,setWide]=useState(false)
+  const stage=wide?'S007':'S006'
+  const path=wide?'/benchmarks/wide/':'/benchmarks/'
+  useEffect(()=>{
+    let live=true
+    get<Bench>(path+'json').then(value=>{if(live)setData(value)})
+      .catch(e=>{if(live)setError(String(e))})
+    return ()=>{live=false}
+  },[path])
   async function save(format:string){
     try{
-      const response=await request('/benchmarks/'+format)
+      const response=await request(path+format)
       const a=document.createElement('a')
       a.href=URL.createObjectURL(await response.blob())
-      a.download='driftbench-S006.'+format
+      a.download='driftbench-'+stage+'.'+format
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),1000)
     }catch(e){setError(String(e))}
   }
-  if(!data)return <p role="status">{error||'Reading local evaluation…'}</p>
+  const selector=<div className="flex flex-wrap gap-2" aria-label="Benchmark suite">
+    {[false,true].map(value=><button key={String(value)} aria-pressed={wide===value}
+      className={wide===value?'primary':'outlineBtn'} onClick={()=>{
+        if(value!==wide){setWide(value);setData(undefined);setError('')}
+      }}>{value?'4–6 factors · Allocation':'1–3 factors · Payments'}</button>)}
+  </div>
+  if(!data)return <>{selector}<p role="status">{error||'Reading local evaluation…'}</p></>
   const max=Math.max(1,...data.summary.map(m=>m.trials))
   return <>
     <div className="heading">
-      <div><h1>DriftBench</h1><p>S006 · {data.scenarios} synthetic scenarios · {data.observations.length} measured sweeps</p></div>
+      <div><h1>DriftBench</h1><p>{stage} · {data.scenarios} synthetic scenarios · {data.observations.length} measured sweeps</p></div>
       <div className="flex gap-2">{['json','csv'].map(f=>
         <button className="outlineBtn" key={f} onClick={()=>save(f)}><Download/>{f.toUpperCase()}</button>)}</div>
     </div>
+    {selector}
     {error&&<div role="alert">{error}</div>}
     <div className="pair">{(['exact_cause','trials'] as const).map(field=>
       <section className="panel" key={field}><h2>{field==='trials'?<><Timer/>Trial budget used</>:<><BarChart3/>Exact causal sets</>}</h2>
-        <div className="p-5 grid gap-4">{data.summary.map(m=>
+        <div className="p-5 grid gap-4 charts">{data.summary.map(m=>
           <div className="grid items-center gap-3 grid-cols-[66px_1fr_62px]" key={m.method}>
             <span>{m.method}</span>
             <progress aria-label={m.method+' '+field} value={m[field]} max={field==='trials'?max:m.scorable}/>
@@ -53,7 +68,7 @@ export function Benchmarks(){
         <td>{m.rejected}</td><td>{fraction(m.false_verified,m.proposed)}</td><td>{fraction(m.inconclusive,m.configurations)}</td>
         <td>{(m.trial_ms/1000).toFixed(1)} s</td>
       </tr>)}</tbody></table></div>
-      <p className="p-5">Methods query the same recorded trials. Cost sums queried trial times. Exact sets exclude deliberately inconclusive scenarios. Diff proposes a hypothesis only.</p>
+      <p className="p-5">Methods query the same recorded trials. Cost sums queried trial times. {wide?'The allocation suite contains no masking faults.':'Exact sets exclude deliberately inconclusive scenarios.'} Diff proposes a hypothesis only.</p>
     </section>
     <section className="panel"><h2>Docker observations</h2><div className="scroll"><table>
       <thead><tr>{['Scenario','Sweep','Status','Coverage','Oracle','Repeat','Wall time'].map(h=><th key={h}>{h}</th>)}</tr></thead>
@@ -64,5 +79,8 @@ export function Benchmarks(){
         <td>{o.reproduced===null?'Reference':o.reproduced?'Match':'Diverged'}</td><td>{o.seconds.toFixed(2)} s</td>
       </tr>)}</tbody>
     </table></div></section>
+    {data.results_sha256&&<div className="text-xs text-slate-400 break-all">
+      Evaluation SHA-256 · <code>{data.results_sha256}</code>
+    </div>}
   </>
 }

@@ -1,5 +1,7 @@
 import hashlib
 import json
+import platform
+import pydantic
 from pathlib import Path
 
 from . import driftscan, runner
@@ -9,6 +11,19 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def provenance(parent=None):
+    """Only allowlisted runtime metadata, never raw environment or host names."""
+    return {
+        "version": 2,
+        "runtime": {"python": platform.python_version(), "os": platform.system(),
+                    "machine": platform.machine(), "pydantic": pydantic.__version__},
+        "policy": {"management_seconds": runner.MANAGEMENT_SECONDS,
+                   "execution_seconds": runner.TRIAL_SECONDS, "max_output_bytes": runner.LIMIT,
+                   "docker_flags": list(runner.FLAGS)},
+        "parent": parent,
+    }
 
 
 def manifest():
@@ -27,7 +42,7 @@ def manifest():
 def export(record):
     canonical = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
     return {
-        "schema_version": 1,
+        "schema_version": 2 if "provenance" in record else 1,
         "investigation": record,
         "investigation_sha256": digest(canonical),
         "checksum_format": "Sorted compact JSON, ASCII escapes, UTF-8. File hashes normalize CRLF to LF.",

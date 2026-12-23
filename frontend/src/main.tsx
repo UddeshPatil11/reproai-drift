@@ -126,7 +126,7 @@ function App(){
                     const response=await request('/runs/'+run.id+'/replays',{})
                     select((await response.json()).id)
                   })}><Play/>Verify and replay</button>}
-                <pre>{JSON.stringify(run.manifest,null,2)}</pre></div></section>:
+                <pre>{JSON.stringify({manifest:run.manifest,provenance:run.provenance},null,2)}</pre></div></section>:
               <Results key={run.id} run={run} view={view}/>}
           </>:online&&<p>Loading investigation…</p>}
       </article>
