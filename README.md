@@ -1,5 +1,17 @@
 # ReproAI Drift — local checkout dashboard
 
+ReproAI Drift tests configuration changes in isolated Docker trials. Its
+Repair Frontier finds alternative minimal repairs and rejects a checkout
+workaround that reports success without capturing payment.
+
+[Windows setup](#s005--windows-powershell-startup) · [Demo](docs/DEMO.md) ·
+[Release crosswalk](docs/RELEASE.md) · [Synthetic benchmarks](docs/BENCHMARK_REPORT.md) ·
+[Reliability](docs/RELIABILITY.md)
+
+For a clean installation, follow the setup block through the frontend build.
+Use the isolated demo below or start the regular server. The demo does not
+require an existing SQLite database or a running dashboard.
+
 ## S007 · Repeatable demo and reliability checks
 
 With the Python environment, npm dependencies, Chrome and pinned image
@@ -48,7 +60,7 @@ An unsigned checksum is not a proof of origin. Treat external files as data.
 .\.venv\Scripts\python.exe -m backend.app.replay evidence/checkout-091e16d5.json evidence/replay-S006.json
 ```
 
-For the S006 browser regression, use an idle local workspace containing the
+The historical S006 browser regression requires an idle local workspace containing the
 reviewed investigation 091e16d5. Start a temporary loopback server on a SQLite
 backup with `.\.venv\Scripts\python.exe -m backend.tests.s006_server`.
 In another terminal run `Set-Location frontend` then `node replay.mjs`.
@@ -62,7 +74,8 @@ package access unless cached. No API key or remote runtime service is needed.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -c backend\constraints-windows.txt -r backend\requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
 $image = 'sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14'
 docker --host npipe:////./pipe/dockerDesktopLinuxEngine image inspect $image --format '{{.Id}}'
 if ($LASTEXITCODE -ne 0) {
@@ -70,7 +83,7 @@ if ($LASTEXITCODE -ne 0) {
     if ($LASTEXITCODE -ne 0) { throw 'Pinned Python image unavailable' }
 }
 Push-Location frontend
-npm.cmd ci
+npm.cmd ci --no-audit --no-fund
 npm.cmd run build
 Pop-Location
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8765 --no-proxy-headers
@@ -115,26 +128,9 @@ docker ps -a --filter label=reproai.trial
 
 ## S004 · standalone checkout demo
 
-Local Python 3.12 CLI. The only executable benchmark is the synthetic checkout.
+Local Python 3.12 CLI. The standalone CLI runs only the synthetic checkout.
 No service, browser, payment account or AI key is required. The earlier exporter
 in the design documents is a planning example, not the S004 workload.
-
-## Windows PowerShell
-
-Start Docker Desktop in Linux container mode on x86-64 Windows. Run the following
-from the repository root with Python 3.12 installed. Initial setup needs package
-access and the pinned Docker image unless already cached.
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
-$image = 'sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14'
-docker --host npipe:////./pipe/dockerDesktopLinuxEngine image inspect $image
-if ($LASTEXITCODE -ne 0) {
-    docker --host npipe:////./pipe/dockerDesktopLinuxEngine pull "python@$image"
-    if ($LASTEXITCODE -ne 0) { throw 'Pinned Python image unavailable' }
-}
-```
 
 Run offline after setup. Each invocation starts a new investigation. The CLI
 accepts no flags or arbitrary commands. Keep the output file separate from the

@@ -1,5 +1,7 @@
 # ReproAI Drift — Understand stage
 
+> **Historical design record.** For the shipped checkout fixture, approval history and differences from these proposals, see [the release crosswalk](RELEASE.md).
+
 **Status — Proposed for approval.** This is a design and test plan for one developer over 5–7 days. All thresholds are proposed targets. No benchmark or user validation has been performed.
 
 ### Evidence status
