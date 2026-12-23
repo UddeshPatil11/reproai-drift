@@ -1,0 +1,370 @@
+{
+  "image": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+  "source_sha256": "f053bac55a019e4009f7c77cbdb9789598e855c306f12ad843eebb8a1b7eef96",
+  "fixture": "checkout",
+  "state": "COMPLETE",
+  "reason": null,
+  "snapshot": {
+    "working": {
+      "coupon": false,
+      "express": false,
+      "ignore_mismatch": true
+    },
+    "failing": {
+      "coupon": true,
+      "express": true,
+      "ignore_mismatch": false
+    }
+  },
+  "keys": [
+    "coupon",
+    "express",
+    "ignore_mismatch"
+  ],
+  "expected": 8,
+  "conclusive": 8,
+  "rows": [
+    {
+      "mask": 7,
+      "config": {
+        "coupon": false,
+        "express": false,
+        "ignore_mismatch": true
+      },
+      "trials": [
+        {
+          "id": "be3f450e-3900-49ec-a1ee-58034aadb880",
+          "elapsed_ms": 656,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        },
+        {
+          "id": "4dafa53d-7039-4816-866d-18075c0d0879",
+          "elapsed_ms": 640,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        }
+      ],
+      "verdict": "VERIFIED",
+      "reason": null,
+      "inherited": [],
+      "newly_failed": []
+    },
+    {
+      "mask": 0,
+      "config": {
+        "coupon": true,
+        "express": true,
+        "ignore_mismatch": false
+      },
+      "trials": [
+        {
+          "id": "ae2494e0-feb5-4796-9fd8-cf0da42c814d",
+          "elapsed_ms": 640,
+          "outcome": {
+            "target": "FAIL",
+            "signature": "amount_mismatch",
+            "guards": {
+              "captured_once": false,
+              "correct_total": false
+            }
+          }
+        },
+        {
+          "id": "bda042aa-05a6-4026-a080-f7a3fd9166ec",
+          "elapsed_ms": 686,
+          "outcome": {
+            "target": "FAIL",
+            "signature": "amount_mismatch",
+            "guards": {
+              "captured_once": false,
+              "correct_total": false
+            }
+          }
+        }
+      ],
+      "verdict": "REPRODUCED",
+      "reason": null,
+      "inherited": [],
+      "newly_failed": []
+    },
+    {
+      "mask": 1,
+      "config": {
+        "coupon": false,
+        "express": true,
+        "ignore_mismatch": false
+      },
+      "trials": [
+        {
+          "id": "2bc92a9f-f350-4300-8fab-e2bc91fb3dd0",
+          "elapsed_ms": 844,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        },
+        {
+          "id": "7638df1b-53b0-4c81-8025-97695ef463bf",
+          "elapsed_ms": 639,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        }
+      ],
+      "verdict": "VERIFIED",
+      "reason": null,
+      "inherited": [],
+      "newly_failed": []
+    },
+    {
+      "mask": 2,
+      "config": {
+        "coupon": true,
+        "express": false,
+        "ignore_mismatch": false
+      },
+      "trials": [
+        {
+          "id": "f9786aa8-9746-40ea-80c0-7da345406061",
+          "elapsed_ms": 688,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        },
+        {
+          "id": "93409657-7868-4290-ad52-21cd4ebd1e4c",
+          "elapsed_ms": 718,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        }
+      ],
+      "verdict": "VERIFIED",
+      "reason": null,
+      "inherited": [],
+      "newly_failed": []
+    },
+    {
+      "mask": 4,
+      "config": {
+        "coupon": true,
+        "express": true,
+        "ignore_mismatch": true
+      },
+      "trials": [
+        {
+          "id": "02246860-4424-45f3-8957-e50d06e9dac9",
+          "elapsed_ms": 828,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": false,
+              "correct_total": false
+            }
+          }
+        },
+        {
+          "id": "6c5bd4e4-c4f8-4e7e-89c3-ae3374c4409d",
+          "elapsed_ms": 686,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": false,
+              "correct_total": false
+            }
+          }
+        }
+      ],
+      "verdict": "REJECTED",
+      "reason": null,
+      "inherited": [
+        "captured_once",
+        "correct_total"
+      ],
+      "newly_failed": []
+    },
+    {
+      "mask": 3,
+      "config": {
+        "coupon": false,
+        "express": false,
+        "ignore_mismatch": false
+      },
+      "trials": [
+        {
+          "id": "63e0e7b2-37b4-43a9-94a4-9a29b73e1aa9",
+          "elapsed_ms": 750,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        },
+        {
+          "id": "d9ab3832-79ef-4794-b965-d3e882c22bfa",
+          "elapsed_ms": 609,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        }
+      ],
+      "verdict": "VERIFIED",
+      "reason": null,
+      "inherited": [],
+      "newly_failed": []
+    },
+    {
+      "mask": 5,
+      "config": {
+        "coupon": false,
+        "express": true,
+        "ignore_mismatch": true
+      },
+      "trials": [
+        {
+          "id": "8576aff5-a409-4885-8783-6991e20c698c",
+          "elapsed_ms": 672,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        },
+        {
+          "id": "bf92dee0-9b86-48ee-9b1c-17e73c30f93c",
+          "elapsed_ms": 609,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        }
+      ],
+      "verdict": "VERIFIED",
+      "reason": null,
+      "inherited": [],
+      "newly_failed": []
+    },
+    {
+      "mask": 6,
+      "config": {
+        "coupon": true,
+        "express": false,
+        "ignore_mismatch": true
+      },
+      "trials": [
+        {
+          "id": "734b9e8e-8702-422d-99d5-e78f47258e38",
+          "elapsed_ms": 577,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        },
+        {
+          "id": "2c13d124-2a5b-4d28-bfb2-918252bcc9c8",
+          "elapsed_ms": 640,
+          "outcome": {
+            "target": "PASS",
+            "signature": null,
+            "guards": {
+              "captured_once": true,
+              "correct_total": true
+            }
+          }
+        }
+      ],
+      "verdict": "VERIFIED",
+      "reason": null,
+      "inherited": [],
+      "newly_failed": []
+    }
+  ],
+  "repairs_from_f": [
+    {
+      "changes": [
+        "coupon"
+      ],
+      "mask": 1,
+      "reversals": {
+        "coupon": 0
+      }
+    },
+    {
+      "changes": [
+        "express"
+      ],
+      "mask": 2,
+      "reversals": {
+        "express": 0
+      }
+    }
+  ],
+  "triggers_from_g": [
+    {
+      "changes": [
+        "coupon",
+        "express",
+        "ignore_mismatch"
+      ],
+      "mask": 0,
+      "reversals": {
+        "coupon": 1,
+        "express": 2,
+        "ignore_mismatch": 4
+      }
+    }
+  ]
+}
