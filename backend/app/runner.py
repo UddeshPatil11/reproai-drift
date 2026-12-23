@@ -24,6 +24,23 @@ class CleanupFailed(Exception):
     pass
 
 
+def confirmed_absent(marker):
+    """Release an interrupted trial only if the local engine confirms absence."""
+    if len(marker) != 32 or any(c not in "0123456789abcdef" for c in marker):
+        return False
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                ["docker", "--config", directory, "--host", ENDPOINT, "ps", "-aq",
+                 "--filter", "name=^/drift-" + marker + "$"],
+                capture_output=True, check=True, timeout=5,
+                env={k: os.environ[k] for k in ("PATH", "SystemRoot", "TEMP", "TMP", "HOME")
+                     if k in os.environ})
+            return not result.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 FLAGS = ["--pull=never", "-i", "--user=65532:65532", "--network=none",
          "--read-only", "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16777216",
          "--cap-drop=ALL", "--security-opt=no-new-privileges", "--ipc=private",
@@ -83,6 +100,19 @@ def attached(command, source, env):
             reader.join()
 
 
+def cleanup_pending_create(manage, name):
+    # A killed Docker client can leave a create request pending in the daemon.
+    for delay in (0, 0.25, 1):
+        time.sleep(delay)
+        owned = manage("ps", "-aq", "--no-trunc", "--filter",
+                       "label=reproai.trial=" + name, "--filter", "name=^/" + name + "$")
+        if owned:
+            manage("rm", "-f", owned.decode("ascii"))
+            return
+    # Absence here is ambiguous. Stop the sweep and keep the recovery marker.
+    raise CleanupFailed
+
+
 def execute(config, name, directory):
     keys = ("coupon", "express", "ignore_mismatch")
     if set(config) != set(keys) or any(type(v) is not bool for v in config.values()):
@@ -102,6 +132,8 @@ def execute(config, name, directory):
     bits = "".join(str(int(config[k])) for k in keys)
     args = ["-I", "-B", "-S", "-", bits]
     container = None
+    # Check the local engine and pinned image before making any stateful request.
+    manage("image", "inspect", "--format", "{{.Id}}", IMAGE)
     try:
         container = manage("create", "--name", name, "--label", "reproai.trial=" + name,
                            *FLAGS, IMAGE, *args).decode("ascii")
@@ -117,17 +149,14 @@ def execute(config, name, directory):
             if container:
                 manage("rm", "-f", container)
             else:
-                owned = manage("ps", "-aq", "--no-trunc", "--filter",
-                               "label=reproai.trial=" + name, "--filter", "name=^/" + name + "$")
-                if owned:
-                    manage("rm", "-f", owned.decode("ascii"))
+                cleanup_pending_create(manage, name)
         except (OSError, subprocess.SubprocessError) as error:
             raise CleanupFailed from error
     return outcome
 
 
-def run(config):
-    trial_id = uuid4()
+def run(config, *, trial_id=None):
+    trial_id = trial_id or uuid4()
     start = time.monotonic()
     try:
         with tempfile.TemporaryDirectory() as directory:

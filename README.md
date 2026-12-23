@@ -1,4 +1,65 @@
-# ReproAI Drift — S004 checkout demo
+# ReproAI Drift — local checkout dashboard
+
+## S005 · Windows PowerShell startup
+
+Use Python 3.12, Node.js 24 with npm, and Docker Desktop running Linux containers
+on x86-64 Windows. Run from the repository root. Initial installation requires
+package access unless cached. No API key or remote runtime service is needed.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
+$image = 'sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14'
+docker --host npipe:////./pipe/dockerDesktopLinuxEngine image inspect $image --format '{{.Id}}'
+if ($LASTEXITCODE -ne 0) {
+    docker --host npipe:////./pipe/dockerDesktopLinuxEngine pull "python@$image"
+    if ($LASTEXITCODE -ne 0) { throw 'Pinned Python image unavailable' }
+}
+Push-Location frontend
+npm.cmd ci
+npm.cmd run build
+Pop-Location
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8765 --no-proxy-headers
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). FastAPI serves the Vite
+production build and the API together. Use this exact origin. No second web
+server is needed. For later starts only run the uvicorn command with Docker
+Desktop running. Rebuild after frontend changes and restart after backend changes.
+Use one worker. Stop with Ctrl+C once the investigation has ended.
+
+Choose **New Investigation → Start investigation**. Follow live trial counts,
+inspect each map node, or expand an experiment to compare the payment guards.
+History reopens stored runs. **Export BugDNA** downloads a JSON record for a
+terminal run, including partial evidence when applicable. Checksum verification
+does not authenticate the author. Replay instructions require a matching local
+checkout and image. Automatic import and replay are outside S005.
+
+SQLite uses `artifacts/drift.sqlite3`. Each trial is saved separately. On
+restart a stranded investigation becomes UNRESOLVED. If cleanup is uncertain,
+inspect `docker ps -a --filter label=reproai.trial`. Confirm ownership before
+removing any leftover. Restart after cleanup so the engine can verify absence.
+Never delete the database to clear a lock. Service status indicates API
+connectivity only. Docker and image checks occur at trial time.
+
+### Verification
+
+From another PowerShell window at the repository root, with the dashboard
+running and idle, run the following sequentially. The browser test requires
+installed Chrome and creates a real history record. Screenshots and downloaded
+evidence are written under `artifacts`.
+
+```powershell
+$env:DRIFT_DOCKER = '1'
+.\.venv\Scripts\python.exe -m pytest -q backend/tests
+Remove-Item Env:DRIFT_DOCKER
+Push-Location frontend
+npm.cmd run test:e2e
+Pop-Location
+docker ps -a --filter label=reproai.trial
+```
+
+## S004 · standalone checkout demo
 
 Local Python 3.12 CLI. The only executable benchmark is the synthetic checkout.
 No service, browser, payment account or AI key is required. The earlier exporter
@@ -71,4 +132,4 @@ publish inclusion-minimal changes and one-bit reversals in both directions.
 The runner sends digest-checked source through stdin to an isolated interpreter
 in a fresh read-only container. No host filesystem or Docker socket is mounted.
 See [the recorded S004 run](evidence/checkout-S004.json) for observed outcomes.
-This CLI does not implement the planned API, persistence, replay or UI.
+The standalone CLI does not insert records into the dashboard database.
