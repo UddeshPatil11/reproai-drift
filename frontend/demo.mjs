@@ -63,7 +63,15 @@ try{
   }
   await stage('05-driftbench')
   await page.setViewportSize({width:390,height:844})
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390)
+  // Visible Chrome can reserve part of the viewport for a vertical scrollbar.
+  const {viewport,available,content}=await page.evaluate(()=>({
+    viewport:window.innerWidth,
+    available:document.documentElement.clientWidth,
+    content:document.documentElement.scrollWidth
+  }))
+  console.log('Mobile widths (px)',{viewport,available,content})
+  assert.equal(viewport,390)
+  assert.equal(content,available,'Mobile dashboard overflows horizontally')
   assert.deepEqual(errors,[])
 } catch(e) {
   await page.screenshot({path:join(dir,'error.png'),fullPage:true})
