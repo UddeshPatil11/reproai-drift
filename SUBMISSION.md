@@ -2,11 +2,13 @@
 
 **A checkout can report success without collecting payment.** ReproAI Drift changes configuration flags in isolation, measures the target and payment guards independently, and returns every inclusion-minimal repair verified in the tested space. The developer chooses which behavior to keep.
 
-![Checkout with two verified alternatives and one rejected workaround](evidence/demo-S007/02-frontier.png)
+![Checkout with two verified alternatives and one rejected workaround](evidence/release-S008/02-frontier.png)
+
+**Release validation.** Candidate `845a1d9` passed 51 tests and a real checkout-to-replay demo in a clean Windows clone. [Read the validation record](evidence/codex-sessions/S008.md), inspect [the two builds](evidence/release-S008/clean-clones.json) or compare [the original](evidence/release-S008/parent.json) with [its replay](evidence/release-S008/child.json).
 
 ## Review in three steps
 
-1. Inspect the [rejected workaround](evidence/demo-S007/03-false-fix.png). Ignoring the mismatch suppresses the error. The ledger still fails the one-capture and correct-total checks. Turning off the coupon or turning off express checkout independently restores correct payment.
+1. Inspect the [rejected workaround](evidence/release-S008/03-false-fix.png). Ignoring the mismatch suppresses the error. The ledger still fails the one-capture and correct-total checks. Turning off the coupon or turning off express checkout independently restores correct payment.
 2. Check the stored evidence without Docker or third-party packages. From the root, run `py -3.12 -I scripts/review_evidence.py`. The separate implementation checks configuration assignments, repeated observations, both minimal families and comparison exports. See the [review scope](docs/SECURITY_REVIEW.md).
 3. For live execution, follow [Windows setup](README.md#windows-setup) and the [demo guide](docs/DEMO.md). Run `.\.venv\Scripts\python.exe -m scripts.demo --show`. The flow performs 16 original and 16 fresh replay trials, tests the workaround and compares results. The benchmark tab shows saved measurements. It does not rerun the suites.
 

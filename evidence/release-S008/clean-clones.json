@@ -1,0 +1,46 @@
+{
+  "candidate": "845a1d94546143047c44ac98e61b175e66dfb97e",
+  "clean_worktree_after_demo": true,
+  "runtime": {
+    "python": "3.12.10",
+    "os": "Windows",
+    "machine": "AMD64",
+    "pydantic": "2.14.4"
+  },
+  "image": "sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+  "frontend_build_sha256": {
+    "index.html": "ca9216ec0fe148fbadb78adca1061daf79a6828a2204c428d16f77c12d090ce5",
+    "mark.svg": "335716e0f75d5225ce67ce9e93c365ab00e3f453b16db997e90e167b1c767d40",
+    "assets/index-BmqrX9P7.css": "105b548ed59de867df5fc06c6f8369b230801ab1e91006f76cf61104ac5b78f3",
+    "assets/index-DN5BuSaN.js": "790b3385f4147a61c0f03a43c4e22c5f08ced0bfe4d7ebc5a5f345b149618191"
+  },
+  "identical_frontend_builds": true,
+  "unique_demo_trials": 64,
+  "normalized_matrices_equal": true,
+  "investigations": [
+    {
+      "id": "70a6fbf0-d56a-4084-b867-4cf51359924c",
+      "state": "COMPLETE",
+      "started": "2026-12-23T16:04:14.467421+00:00",
+      "ended": "2026-12-23T16:04:27.094281+00:00"
+    },
+    {
+      "id": "63e55941-f482-4308-9af5-ad892ed80b17",
+      "state": "COMPLETE",
+      "started": "2026-12-23T16:04:28.493762+00:00",
+      "ended": "2026-12-23T16:04:44.889326+00:00"
+    },
+    {
+      "id": "031ecfb9-b94b-4bc8-b304-3a871cf42586",
+      "state": "COMPLETE",
+      "started": "2026-12-23T16:08:14.770285+00:00",
+      "ended": "2026-12-23T16:08:27.641003+00:00"
+    },
+    {
+      "id": "5b25fef3-e38b-4922-8f0e-4a4aecd8f815",
+      "state": "COMPLETE",
+      "started": "2026-12-23T16:08:28.667507+00:00",
+      "ended": "2026-12-23T16:08:40.626621+00:00"
+    }
+  ]
+}

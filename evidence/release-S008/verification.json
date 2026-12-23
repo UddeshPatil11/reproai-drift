@@ -1,0 +1,15 @@
+{
+  "parent_id": "031ecfb9-b94b-4bc8-b304-3a871cf42586",
+  "child_id": "5b25fef3-e38b-4922-8f0e-4a4aecd8f815",
+  "status": "MATCH",
+  "differences": [],
+  "files": {
+    "01-baselines.png": "88f523bb0eabbd9f58ec58adf96209049d832e5688509378bf2cf0595e65f1fd",
+    "02-frontier.png": "0056499b5434a4bdd4c016049382d5de1f1953f3b49887b87b10a78248e92190",
+    "03-false-fix.png": "e97d16ee29daf1c2c724eea4a78cafd797847876a85caf66e6ec4c0a3ae67673",
+    "04-replay.png": "497ecae80ce553894dad1c101144bdf49a6c3cac49e92a395eb70eddd54685bd",
+    "05-driftbench.png": "686acbfa128fe10cf62409869ad1f546242ae6acbf5bd249e6cc02e03fd5dd44",
+    "child.json": "373095b54a3fc6257d331ef08e71c0b04fa00a9bdfafa4d9ec5ff0652c71df01",
+    "parent.json": "f0b7830e160fcbc65f7212848df0cecaf926058732ad4ffba0a8e1f1db8d7fbd"
+  }
+}
